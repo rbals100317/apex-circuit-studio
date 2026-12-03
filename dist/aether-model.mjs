@@ -1,3 +1,4 @@
+import {skinPanel} from './attachment-finish-r3.mjs';
 import * as T from './three.module.js';
 import {part,box,oval,tube,panel,loft,surface,wing} from './vehicle-geometry.mjs';
 import {sweptSplitter} from './body-finishing.mjs';
@@ -62,7 +63,7 @@ export function aetherModel(g,p,m,d,detail,hidden){
   const word=side>0?'Left':'Right',suffix=side>0?'L':'R',pod=p['panel'+word];noseShoulder(p.hood,side,paint,detail);
   fender(p['fenderF'+suffix],side,d.front,[[.66,.59,.57],[.95,.87,.61],[1.23,.95,.64],[1.58,.94,.65],[2.04,.85,.63],[2.52,.56,.46]],paint,carbon,detail);
   fender(p['fenderR'+suffix],side,d.rear,[[-2.51,.61,.56],[-2.05,.91,.62],[-1.63,.96,.65],[-1.08,.86,.58],[-.77,.62,.48]],paint,carbon,detail);
-  // Deep side vent: upper floating blade, lower sill and recessed radiator are separate.
+  // Sculpted side vent: folded returns join the blade, sill and recessed radiator.
   part(pod,loft([[-1.24,.11,.38,.09],[-.68,.14,.34,.08],[.1,.12,.33,.065],[.66,.05,.32,.035]],20),carbon,[side*.81,0,0]);
   panel(pod,paint,[[side*.49,.62,.55],[side*.84,.74,.12],[side*.99,.82,-.78],[side*.58,.62,-.93]]);tube(pod,gold,[[side*.49,.63,.55],[side*.84,.75,.12],[side*.99,.83,-.78]],.009,detail);
   panel(pod,carbon,[[side*.96,.28,-.91],[side*.92,.64,-.64],[side*.77,.60,.08],[side*.67,.27,.53]]);tube(pod,gold,[[side*.96,.29,-.91],[side*.91,.34,-.36],[side*.67,.28,.53]],.008,detail);
@@ -72,7 +73,7 @@ export function aetherModel(g,p,m,d,detail,hidden){
   const light=p['light'+word];tube(light,carbon,[[side*.25,.37,2.47],[side*.60,.40,2.45],[side*.96,.49,2.31]],.034,detail);tube(light,lamp,[[side*.27,.375,2.497],[side*.60,.415,2.477],[side*.95,.50,2.342]],.012,detail);if(detail===1)tube(light,lamp,[[side*.28,.35,2.492],[side*.61,.385,2.47],[side*.94,.47,2.341]],.005,detail);
   if(detail===1){for(let j=0;j<4;j++){const x=.56+j*.09;oval(light,lamp,[side*x,.413+j*.020,2.477-j*.032],[.025,.009,.010]);}tube(p['brakeDuct'+word],carbon,[[side*.74,.38,2.16],[side*.71,.36,1.86],[side*.66,.39,1.57]],.039,.5);}
   if(attackLamp)tube(light,attackLamp,[[side*.28,.342,2.492],[side*.61,.377,2.47],[side*.94,.462,2.341]],.004,detail);
-  const mirror=p['mirror'+word];tube(mirror,carbon,[[side*.48,.68,.38],[side*.82,.78,.56]],.015,detail);part(mirror,loft([[.48,.06,.80,.025],[.57,.11,.80,.04],[.70,.08,.80,.035]],16),paint,[side*.89,0,0]);box(mirror,titanium,[side*.89,.80,.477],[.16,.041,.006]);
+  const mirror=p['mirror'+word];tube(mirror,carbon,[[side*.43,.70,.38],[side*.67,.75,.48],[side*.86,.80,.56]],.015,detail);part(mirror,loft([[.48,.06,.80,.025],[.57,.11,.80,.04],[.70,.08,.80,.035]],16),paint,[side*.89,0,0]);box(mirror,titanium,[side*.89,.80,.477],[.16,.041,.006]);
   // Swan-neck supports and high, thin endplates sit within the 1.15 m envelope.
   tube(p.rearWing,carbon,[[side*.48,.67,-1.93],[side*.48,1.02,-2.01],[side*.48,1.07,-2.27],[side*.48,1.02,-2.40]],.025,detail);
   panel(p['rearEndplate'+word],paint,[[side*1.025,.91,-2.51],[side*1.025,.97,-1.96],[side*1.025,1.12,-2.01],[side*1.025,1.10,-2.55]]);tube(p['rearEndplate'+word],gold,[[side*1.025,.97,-1.96],[side*1.025,1.12,-2.01],[side*1.025,1.10,-2.55]],.007,detail);
@@ -81,11 +82,9 @@ export function aetherModel(g,p,m,d,detail,hidden){
   part(p.engineCover,loft([[-2.40,.05,.65,.055],[-1.58,.09,.74,.075],[-.84,.07,.81,.07]],detail===1?24:12),paint,[side*.43,0,0]);tube(p.engineCover,gold,[[side*.25,.84,-.77],[side*.44,.82,-1.21],[side*.49,.72,-2.14]],.009,detail);
  }
  wing(p.rearWing,carbon,{span:2.05,chord:.42,y:1.025,z:-2.29,angle:.045,sweep:.035,detail});wing(p.rearFlap,paint,{span:1.97,chord:.12,y:1.06,z:-2.45,angle:.04,detail});tube(p.rearWing,gold,[[-1.02,1.053,-2.08],[0,1.03,-2.05],[1.02,1.053,-2.08]],.0065,detail);
- part(p.engineCover,loft([[-2.44,.32,.64,.07],[-1.75,.36,.71,.09],[-1.18,.32,.76,.045],[-.85,.22,.79,.025]],24),paint);
- if(detail>=.5)for(let k=0;k<(detail===1?10:5);k++)for(const side of [-1,1])box(p.engineCover,black,[side*.18,.78,-1.02-k*(detail===1?.10:.20)],[.22,.014,.027]);
+ const deckSkin=part(p.engineCover,loft([[-2.44,.32,.64,.07],[-1.75,.36,.71,.09],[-1.18,.32,.76,.045],[-.85,.22,.79,.025]],24),paint);
+ if(detail>=.5)for(let k=0;k<(detail===1?10:5);k++)for(const side of [-1,1]){const z=-1.02-k*(detail===1?.10:.20);skinPanel(p.engineCover,black,deckSkin,[[side*.07,0,z-.012],[side*.29,0,z-.012],[side*.29,0,z+.012],[side*.07,0,z+.012]]);}
  panel(p.diffuser,carbon,[[-.96,.19,-1.85],[.96,.19,-1.85],[1.01,.40,-2.58],[-1.01,.40,-2.58]]);for(const x of [-.90,-.55,-.22,.22,.55,.90])panel(p.diffuser,carbon,[[x,.18,-1.85],[x,.19,-2.58],[x,.55,-2.58],[x,.29,-1.85]]);tube(p.diffuser,gold,[[-.98,.41,-2.593],[0,.34,-2.593],[.98,.41,-2.593]],.007,detail);
- // Survival cell ring remains behind the driver, clear of the centre sight line.
- for(const side of [-1,1])tube(p.rollcage,titanium,[[side*.38,.31,-.79],[side*.29,.94,-.73],[0,1.035,-.73]],.022,detail);box(p.rollcage,carbon,[0,.58,-.81],[.76,.56,.05]);
  if(detail>=.5)for(const side of [-1,1]){const hinge=p.rearFlap;part(hinge,new T.CylinderGeometry(.025,.025,.09,12),titanium,[side*.77,1.066,-2.42],[1,1,1],[0,0,Math.PI/2]);tube(p.rearWing,titanium,[[side*.64,.97,-2.17],[side*.64,1.065,-2.43]],.008,detail);}
  drivetrain(p,d,m,detail);
 }

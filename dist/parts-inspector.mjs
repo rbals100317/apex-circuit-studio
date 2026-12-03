@@ -37,7 +37,7 @@ function footprint(d){let [x,z]=d.position,w=10,h=10;
  else if(k==='windscreen'){w=55;h=22;}
  else if(k==='rearWindow'){w=40;h=13;}
  else if(k==='roof'){w=30;h=38;x=.12;z=-.03;}
- else if(k==='rollcage'){w=5;h=35;x=-.25;z=-.03;}
+ else if(k==='rollcage'){w=27;h=10;x=0;z=-.76;}
  else if(k==='frontBumper'){w=112;h=8;}
  else if(k.startsWith('lightRear')){w=24;h=5;}
  else if(k.startsWith('intake')){x=Math.sign(x)*.85;w=8;h=28;}

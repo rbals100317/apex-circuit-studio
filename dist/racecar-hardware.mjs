@@ -1,3 +1,4 @@
+import {skinPanel} from './attachment-finish-r3.mjs';
 import {exhaustPorts} from './exhaust-layout-r2.mjs';
 import * as T from './three.module.js';
 import {part,box,oval,loft,tube,panel} from './vehicle-geometry.mjs';
@@ -67,11 +68,7 @@ export function refineHardware(g,p,type,d,m,detail,custom){
   if(detail>=.5)for(let i=0;i<(detail===1?14:5);i++)box(rad,black,[rx,.35+i*(detail===1?.021:.065),rz+(front?.056:0)],[front?.44:.126,.008,front?.008:.49]);
   tube(rad,hose,[[rx,.62,rz],[s*.39,.61,z+.25],[s*.23,y+.07,z+.12]],.023,detail);
  }
- p.rollcage.clear();p.rollcage.scale.set(1,1,1);const [top,rw,rf,rr]=c.roof,[base,bw,wf]=c.glass;
- for(const s of [-1,1]){tube(p.rollcage,alloy,[[s*(bw-.06),.32,rr-.1],[s*(rw-.025),top-.045,rr+.05],[s*(rw-.025),top-.045,rf-.025],[s*(bw-.03),base-.015,wf-.025],[s*(bw-.03),.30,wf-.17]],.023,detail);tube(p.rollcage,alloy,[[s*(bw-.06),.32,rr-.1],[-s*(rw-.025),top-.045,rr+.05]],.022,detail);}
- tube(p.rollcage,alloy,[[-rw+.025,top-.045,rr+.05],[rw-.025,top-.045,rr+.05]],.024,detail);
- // Fire bottle and rear service bulkhead are exposed by the disassembled skin.
- box(p.rollcage,carbon,[0,.53,rr-.24],[bw*1.65,.46,.035]);if(detail===1){rod(p.rollcage,red,[-.43,.36,-.2],[-.43,.36,-.62],.060,detail);tube(p.rollcage,alloy,[[-.43,.41,-.58],[-.53,.42,-.72],[-.59,.44,-.2]],.006,.5);}
+
 }
 
 export function refineOpenBody(g,p,type,d,m,detail){
@@ -80,11 +77,11 @@ export function refineOpenBody(g,p,type,d,m,detail){
  for(const s of [-1,1]){
   const pod=p[s>0?'panelLeft':'panelRight'];pod.clear();
   const rows=ev?[[-1.93,.12,.42,.11],[-1.15,.22,.53,.18],[-.32,.23,.52,.16],[.54,.14,.43,.085]]:indy?[[-1.64,.10,.39,.10],[-.92,.26,.53,.18],[-.14,.28,.57,.18],[.48,.25,.55,.11]]:[[-1.75,.09,.35,.075],[-1.1,.21,.43,.11],[-.55,.28,.55,.14],[.02,.29,.66,.11],[.40,.24,.70,.065]];
-  part(pod,loft(rows,detail===1?40:16,4,{capEnd:false}),paint,[s*.52,0,0]);
+  const podSkin=part(pod,loft(rows,detail===1?40:16,4,{capEnd:false}),paint,[s*.52,0,0]);
   const frontZ=rows.at(-1)[0]+.012,y=rows.at(-1)[2],w=rows.at(-1)[1];intakeDuct(pod,{carbon,black},[s*.52-w*.87,s*.52+w*.87,y-.035,y+.045,frontZ,.16],detail);
   tube(pod,carbon,[[s*.31,.30,.61],[s*.67,.28,.29],[s*.72,.28,-.57],[s*.50,.29,-1.52]],.019,detail);
   if(!ev)tube(pod,trim,[[s*.34,y+.07,frontZ],[s*.78,y+.08,.12],[s*.76,.56,-.55],[s*.58,.39,-1.42]],.007,detail);
-  if(detail>=.5)for(let i=0;i<(detail===1?10:4);i++){const t=i/(detail===1?9:3);panel(pod,black,[[s*.44,.70-t*.19,-.35-t*.65],[s*.67,.71-t*.19,-.35-t*.65],[s*.66,.70-t*.19,-.38-t*.65],[s*.44,.69-t*.19,-.38-t*.65]]);}
+  if(detail>=.5)for(let i=0;i<(detail===1?10:4);i++){const t=i/(detail===1?9:3);skinPanel(pod,black,podSkin,[[s*.44,0,-.35-t*.65],[s*.67,0,-.35-t*.65],[s*.66,0,-.38-t*.65],[s*.44,0,-.38-t*.65]]);}
   if(ev){panel(pod,paint,[[s*.27,.61,.45],[s*.78,.50,.05],[s*.75,.52,-.9],[s*.42,.70,-1.1]]);panel(pod,carbon,[[s*.75,.21,.35],[s*.84,.23,-.85],[s*.72,.47,-1.12],[s*.62,.41,.1]]);}
  }
  // Segmented floor-edge vanes and fasteners have reduced LOD variants.

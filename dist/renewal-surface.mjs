@@ -70,9 +70,19 @@ export function deckPoint(type,d,u,z,rear=false){
  const center=rear?c.rearDeck-.045+(base-c.rearDeck+.01)*t:c.hood[0]+(c.hood[2]-c.hood[0])*t+.025*Math.sin(t*Math.PI);
  return [u*inner,top-.049+(center-top+.049)*(1-u*u),z];
 }
-export function upperBodyPoint(type,d,x,z){
+export function upperBodyPoint(type,d,x,z,rear=false){
  const [,w,,inner]=bodyStation(type,d,z),side=Math.sign(x)||1;
- if(Math.abs(x)<=inner)return deckPoint(type,d,x/inner,z);
+ if(Math.abs(x)<=inner)return deckPoint(type,d,x/inner,z,rear);
  let lo=.63,hi=1;for(let i=0;i<24;i++){const t=(lo+hi)/2;if(Math.abs(bodySkinPoint(type,d,side,z,t)[0])>Math.abs(x))lo=t;else hi=t;}
  const p=bodySkinPoint(type,d,side,z,(lo+hi)/2);p[0]=side*Math.min(Math.abs(x),w-.024);return p;
+}
+
+// Trim follows the same curved body surface as its parent, including wheel crowns.
+export function fittedTrim(group,material,type,d,x1,x2,z1,z2,{rear=false,lift=.002,steps=8}={}){
+ const verts=[],indices=[];
+ for(let j=0;j<=2;j++)for(let i=0;i<=steps;i++){
+  const q=upperBodyPoint(type,d,x1+(x2-x1)*i/steps,z1+(z2-z1)*j/2,rear);q[1]+=lift;verts.push(q);
+  if(i<steps&&j<2){const k=j*(steps+1)+i;indices.push(k,k+steps+1,k+1,k+1,k+steps+1,k+steps+2);}
+ }
+ const mesh=surface(group,material,verts,indices);mesh.name='R3 surface-fitted trim';return mesh;
 }

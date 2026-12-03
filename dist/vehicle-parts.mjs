@@ -37,7 +37,7 @@ add('rearBumper','리어 범퍼·테일램프',body,'rear',[0,-2.4],'후면 외�
 add('windscreen','전면 윈드스크린',cabin,'front',[0,.65],'균열 표시 · 분리되지 않음',{types:['hypercar','gt3'],detach:null});
 add('rearWindow','리어 윈도',cabin,'rear',[0,-.9],'균열 표시 · 분리되지 않음',{types:['hypercar','gt3'],detach:null});
 add('roof','루프 패널',cabin,'side',[0,-.25],'외형 변형 · 분리되지 않음',{types:['hypercar','gt3'],detach:null});
-add('rollcage','롤케이지·격벽',cabin,'side',[0,-.4],'보호 구조 · 분리되지 않음',{types:['hypercar','gt3'],detach:null});
+add('rollcage','실내 내장·후면 격벽',cabin,'side',[0,-.4],'실내 패널 · 분리되지 않음',{types:['hypercar','gt3'],detach:null});
 for(const [key,name,position,zone] of [
  ['battery','40kWh · 1000V 구조 배터리',[0,-.12],'side'],['inverter','4모터 인버터·통합 ERS 제어기',[0,-.72],'rear'],
  ...['FL','FR','RL','RR'].map(k=>['motor'+k,(k.endsWith('L')?'좌':'우')+(k[0]==='F'?'전 240kW':'후 160kW')+' 전기 모터',[k.endsWith('L')?.52:-.52,k[0]==='F'?1.42:-1.63],k]),
@@ -57,7 +57,7 @@ const catalogs=Object.fromEntries(['formula','hypercar','gt3'].map(type=>[type,d
 catalogs.gt3=catalogs.gt3.map(d=>({...d,position:[...d.position]}));
 for(const type of Object.keys(vehicleSpecs)){if(catalogs[type])continue;const base=isGT3(type)?'gt3':isSingleSeater(type)?'formula':'hypercar';catalogs[type]=catalogs[base].map(d=>({...d,types:[type],position:[...d.position]}));}
 catalogs.aether.push(...defs.filter(d=>d.types.includes('aether')).map(d=>({...d,position:[...d.position]})));
-for(const d of catalogs.aether){if(d.key==='engine')d.name='7,993cc W16 · 1,600PS';if(d.key==='gearbox')d.name='8단 DCT · 후륜 기계구동';if(d.key==='roof')d.name='카본 캐노피 스파인';if(d.key==='rollcage')d.name='카본 모노코크·티타늄 보강';}
+for(const d of catalogs.aether){if(d.key==='engine')d.name='7,993cc W16 · 1,600PS';if(d.key==='gearbox')d.name='8단 DCT · 후륜 기계구동';if(d.key==='roof')d.name='카본 캐노피 스파인';if(d.key==='rollcage')d.name='카본 실내 내장·후면 격벽';}
 for(const d of catalogs.indycar)if(d.key==='halo')d.name='에어로스크린·프레임';
 for(const d of catalogs.formula_e){if(d.key==='engine')d.name='전기 모터·인버터';if(d.key==='gearbox')d.name='감속기·드라이브샤프트';if(d.key==='exhaust')d.name='배터리 열관리 덕트';if(d.key==='engineCover')d.name='배터리·후면 동력 커버';if(d.key==='rearWing')d.name='리어 에어로 페어링';if(d.key==='rearFlap')d.name='리어 디퓨저 플랩';}
 for(const [type,c] of Object.entries(gt3Models)){for(const d of catalogs[type])if(d.key==='engine'){d.name=c.engine;d.position=[0,c.engineZ];}else if(d.key==='hood'&&type==='gt3_bmw')d.name='보닛 · 프런트 엔진 커버';}

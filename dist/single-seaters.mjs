@@ -32,7 +32,7 @@ export function singleSeater(g,p,m,type,d,detail,hidden){
    wing(ep,carbon,{span:.30,chord:.38,y:.34,z:2.10,angle:.10,detail}).position.x=side*.82;
    panel(ep,paint,[[side*.99,.2,2.46],[side*.99,.21,1.98],[side*.99,.44,2.00],[side*.99,.43,2.43]]);
    const bumper=p[side>0?'rearEndplateLeft':'rearEndplateRight'];panel(bumper,paint,[[side*.92,.25,-1.81],[side*.93,.56,-1.81],[side*.87,.60,-2.32],[side*.76,.27,-2.47]]);
-   box(p.rearWing,carbon,[side*.30,.79,-2.16],[.04,.60,.12]);
+   box(p.rearWing,carbon,[side*.30,.805,-2.16],[.045,.66,.12]);
   }
   if(detail===1)for(let k=0;k<6;k++)box(pod,black,[side*.57,.77-k*.016,-.59-k*.09],[.22,.012,.026]);
  }

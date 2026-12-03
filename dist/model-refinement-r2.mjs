@@ -1,7 +1,7 @@
 import * as T from './three.module.js';
 import {surface,part,box,tube,loft,panel} from './vehicle-geometry.mjs';
 import {designFor} from './vehicle-designs.mjs';
-import {quarterSurfacePoint,bodySkinPoint,deckPoint} from './renewal-surface.mjs';
+import {quarterSurfacePoint,bodySkinPoint,deckPoint,upperBodyPoint} from './renewal-surface.mjs';
 
 // Authored silhouette envelopes, not manufacturer CAD. Rake, roof crown and
 // shoulder tension vary independently rather than scaling one common coupe.
@@ -40,6 +40,8 @@ const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 export function refinedGreenhouse(g,p,c,m,type,detail,hidden,d){
  const {paint,carbon,glass,alloy}=m,[base,bw,wf,wr]=c.glass,[top,rw,rf,rr]=c.roof,s=silhouetteFor(type),N=detail===1?28:detail===.5?14:7,M=detail===1?16:8;
  patch(p.roof,paint,(u,v)=>roofPoint(type,u*2-1,v),N,M,[0,1,0]);
+ // Solid headliner closes the roof from inside; paint and interior normals remain separate.
+ patch(p.roof,carbon,(u,v)=>{const q=roofPoint(type,u*2-1,v);q[1]-=.018;return q;},Math.max(7,N/2),M,[0,-1,0]);
  const front=(u,v)=>{u=u*2-1;const a=[u*bw,base+.017*(1-u*u),wf+.035*(1-u*u)],b=roofPoint(type,u,1),q=lerp(a,b,v);q[2]+=.038*Math.sin(v*Math.PI)*(1-u*u);return q;};
  const rear=(u,v)=>{u=u*2-1;return lerp([u*bw,base,wr-.028*(1-u*u)],roofPoint(type,u,0),v);};
  patch(p.windscreen,glass,front,N,M,[0,.5,1],true,carbon);hidden.push(p.windscreen);
@@ -54,19 +56,24 @@ export function refinedGreenhouse(g,p,c,m,type,detail,hidden,d){
   patch(door,paint,(u,v)=>{const z=wr+(wf-wr)*u;return lerp(bodySkinPoint(type,d,side,z,1),sideGlass(u,0),v);},N,4,[0,1,0]);
   // A pillars follow the compound glass edge. A broad C pillar supplies a
   // continuous transition into each car's rear haunch instead of a tube cage.
-  tube(g,paint,Array.from({length:7},(_,i)=>front(side>0?1:0,i/6)),.018,detail);
+  const edge=side>0?1:0;
+  patch(g,paint,(u,v)=>front(edge-side*u*.026,v),3,M,[side*.5,.3,.6]);
+  patch(g,paint,(u,v)=>sideGlass(1-u*.026,v),3,M,[side,.2,.2]);
   patch(p.engineCover,paint,(u,v)=>{const a=rear(side>0?1:0,v),q=[...a];q[0]+=side*(.045+.09*(1-v))*u;q[2]-=(c.face==='mustang'?.20:.12)*u;return q;},4,M,[side,.3,0]);
   tube(door,carbon,Array.from({length:13},(_,i)=>sideGlass(i/12,0)),.007,detail);
-  if(detail>=.5){const split=c.prototype?.30:c.face==='mustang'?.27:.23;tube(win,carbon,Array.from({length:7},(_,i)=>sideGlass(split,i/6)),.010,detail);}
+  if(detail>=.5){const split=c.prototype?.30:c.face==='mustang'?.27:.23;patch(win,carbon,(u,v)=>sideGlass(split+(u-.5)*.013,v),2,M,[side,0,0]);}
   // Compact sculpted mirror, with an actual recessed reflective rear face.
   const mirror=p[side>0?'mirrorLeft':'mirrorRight'],my=base+.105,mz=wf-.13;
-  tube(mirror,carbon,[[side*(bw-.02),base+.025,mz-.07],[side*(bw+.16),my,mz]],.011,detail);
+  const mount=[side*(bw-.012),base-.008,mz-.07];
+  box(mirror,carbon,[side*(bw-.006),base+.005,mz-.07],[.036,.041,.071]);
+  tube(mirror,carbon,[mount,[side*(bw+.12),my-.018,mz-.015],[side*(bw+.22),my,mz]],.014,detail);
+  mirror.userData.bodyMount=mount;
   part(mirror,loft([[mz-.085,.085,my,.028],[mz+.015,.12,my,.046],[mz+.105,.06,my,.026]],detail===1?24:12),paint,[side*(bw+.25),0,0]);
   panel(mirror,alloy,[[side*(bw+.16),my-.022,mz-.086],[side*(bw+.34),my-.022,mz-.086],[side*(bw+.34),my+.022,mz-.086],[side*(bw+.16),my+.022,mz-.086]]);
  }
  tube(p.windscreen,carbon,[[.28,base+.02,wf+.041],[.14,base+.065,wf+.025],[-.28,base+.08,wf+.018]],.006,detail);
- if(detail===1){tube(p.roof,carbon,[[.16,top+s.crown+.015,-.20],[.16,top+s.crown+.23,-.25]],.0035,.5);}
- g.userData.greenhouseRevision=2;
+ if(detail===1){const q=roofPoint(type,.16/rw,Math.max(.12,Math.min(.88,(-.20-rr)/(rf-rr))));box(p.roof,carbon,q,[.035,.014,.048]);tube(p.roof,carbon,[q,[q[0],q[1]+.21,q[2]-.05]],.0035,.5);p.roof.userData.antennaMount=q;}
+ g.userData.greenhouseRevision=3;
 }
 
 export function raceFinish(g,p,m,type,d,detail){
@@ -76,10 +83,10 @@ export function raceFinish(g,p,m,type,d,detail){
   const seam=[];for(let i=0;i<=15;i++){const t=i/15,z=c.door[0]+.08+(c.door[1]-c.door[0]-.16)*t;seam.push(quarterSurfacePoint(type,d,side,z,.29+.025*Math.sin(t*Math.PI),.004));}
   tube(door,carbon,seam,.0035,.5);
   // Flush quarter-turn bonnet latches and their retaining slots.
-  const z=c.glass[2]+.16,x=side*c.hood[1]*.66,y=c.hood[0]+.006;
+  const z=c.glass[2]+.16,x=side*c.hood[1]*.66,y=upperBodyPoint(type,d,x,z)[1]+.002;
   part(p.hood,new T.CylinderGeometry(.026,.026,.005,16),carbon,[x,y,z]);box(p.hood,alloy,[x,y+.004,z],[.026,.003,.006]);
   const zRear=-L+.21;
-  part(p.engineCover,new T.CylinderGeometry(.024,.024,.006,16),carbon,[side*.65,c.rearDeck+.012,zRear]);
+  part(p.engineCover,new T.CylinderGeometry(.024,.024,.006,16),carbon,[side*.65,upperBodyPoint(type,d,side*.65,zRear,true)[1]+.002,zRear]);
   // Bladed, closed endplates preserve their edge at shallow viewing angles.
   const ep=p[side>0?'rearEndplateLeft':'rearEndplateRight'];
   ep.scale.x=1;ep.userData.fabricatedThickness=.008;

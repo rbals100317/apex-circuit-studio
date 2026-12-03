@@ -1,7 +1,7 @@
 import {refinedGreenhouse,raceFinish} from './model-refinement-r2.mjs';
 import * as T from './three.module.js';
 import {part,box,oval,panel,tube,loft,surface,wing,honeycomb,bake} from './vehicle-geometry.mjs';
-import {sculptedQuarter,quarterSurfacePoint,bodyStation,deckPoint,upperBodyPoint} from './renewal-surface.mjs';
+import {sculptedQuarter,quarterSurfacePoint,bodyStation,deckPoint,upperBodyPoint,fittedTrim} from './renewal-surface.mjs';
 import {openingSurface} from './body-openings.mjs';
 import {ventedHood} from './body-refinement.mjs';
 import {designFor,intakeOutline} from './vehicle-designs.mjs';
@@ -133,7 +133,7 @@ function fascia(p,c,d,m,detail,type){
 }
 
 
-function tailAndAero(p,c,d,m,detail){
+function tailAndAero(p,c,d,m,detail,type){
  const {paint,carbon,black,brake,alloy,trim}=m,L=d.length/2,z=-L-.016,[span,wingHeight,chord]=c.wing,wy=c.prototype?wingHeight:Math.min(wingHeight,c.roof[0]+.055);
  const rear=p.rearBumper;part(rear,loft([[-L-.02,d.width*c.tail*.92,c.rearDeck-.065,.04],[-L+.10,d.width*c.tail,c.rearDeck-.045,.065],[-L+.21,d.width*.95,c.rearDeck-.04,.055]],24),paint);part(rear,loft([[-L-.02,d.width*c.tail*.93,.39,.065],[-L+.15,d.width*.97,.40,.075],[-L+.32,d.width*.97,.42,.08]],detail===1?36:18),paint);
  // Wide open rear cooling panel; detailed ducting remains behind the detachable fascia.
@@ -154,8 +154,11 @@ function tailAndAero(p,c,d,m,detail){
   // Swan-neck pylons connect the deck to the top of the aerofoil.
   const supportX=c.prototype?.47:.53;
   const swept=['porsche','mclaren','ferrari','lambo'].includes(c.face),curve=new T.CatmullRomCurve3([
-   new T.Vector3(s*supportX,c.rearDeck-.045,-L+.38),new T.Vector3(s*supportX,wy-.13,-L+(swept?.28:.38)),new T.Vector3(s*supportX,wy+.085,-L+.25),new T.Vector3(s*supportX,wy+.07,-L+.08),new T.Vector3(s*supportX,wy+.015,-L+.04)]);
+   new T.Vector3(...upperBodyPoint(type,d,s*supportX,-L+.38,true)),new T.Vector3(s*supportX,wy-.13,-L+(swept?.28:.38)),new T.Vector3(s*supportX,wy+.085,-L+.25),new T.Vector3(s*supportX,wy+.07,-L+.08),new T.Vector3(s*supportX,wy+.015,-L+.04)]);
   const vv=[],ii=[],NN=detail===1?22:8;for(let j=0;j<=NN;j++){const q=curve.getPoint(j/NN),t=curve.getTangent(j/NN),normal=new T.Vector3(0,-t.z,t.y).normalize();for(const [x,w] of [[-.009,-.025],[.009,-.025],[.009,.025],[-.009,.025]])vv.push([q.x+x,q.y+normal.y*w,q.z+normal.z*w]);if(j<NN)for(let a=0;a<4;a++){const b=(a+1)%4,k=j*4;ii.push(k+a,k+b,k+4+a,k+b,k+4+b,k+4+a);}}
+  const foot=upperBodyPoint(type,d,s*supportX,-L+.38,true);box(p.rearWing,carbon,foot,[.10,.028,.16]);(p.rearWing.userData.bodyMounts??=[]).push(foot);
+  // Captive hinge brackets join the secondary flap to the main aerofoil.
+  box(p.rearFlap,carbon,[s*(span/2-.10),wy+.025,-L-.115],[.034,.070,.11]);
   ii.push(0,2,1,0,3,2,NN*4,NN*4+1,NN*4+2,NN*4,NN*4+2,NN*4+3);surface(p.rearWing,carbon,vv,ii);
   const ep=p[s>0?'rearEndplateLeft':'rearEndplateRight'];panel(ep,carbon,[[s*span/2,wy-.12,-L+.35],[s*span/2,wy+.12,-L+.23],[s*span/2,wy+.13,-L-.19],[s*span/2,wy-.13,-L-.20]]);tube(ep,trim,[[s*span/2,wy+.12,-L+.23],[s*span/2,wy+.13,-L-.19]],.004,detail);
  }
@@ -180,7 +183,7 @@ export function closedRaceCar(g,p,m,type,d,detail,hidden){
   const dz=c.door[0]+.19;box(door,carbon,[s*(d.width-.055-c.waist*.6),base-.055,dz],[.014,.025,.12]);
   for(const [axle,z] of [['F',d.front],['R',d.rear]]){
    const f=p['fender'+axle+a],arch=[];for(let i=0;i<=24;i++){const t=i/24*Math.PI;arch.push([s*(d.width+.007),.37+Math.sin(t)*.471,z+Math.cos(t)*.471]);}tube(f,carbon,arch,.006,detail);
-   if(detail===1){for(let j=0;j<6;j++){const zz=z-.24+j*.065,y=(axle==='F'?c.shoulder[4]:c.shoulder[1])+.013;panel(f,black,[[s*(d.width-.25),y,zz],[s*(d.width-.07),y-.01,zz],[s*(d.width-.075),y-.008,zz+.024],[s*(d.width-.25),y+.002,zz+.024]]);}for(const zz of [z-.50,z+.50])part(f,new T.SphereGeometry(.010,6,4),alloy,[s*(d.width-.04),.53,zz]);}
+   if(detail===1){for(let j=0;j<6;j++){const zz=z-.24+j*.065;fittedTrim(f,black,type,d,s*(d.width-.25),s*(d.width-.07),zz,zz+.024,{rear:axle==='R',steps:detail===1?8:3});}for(const zz of [z-.50,z+.50])part(f,new T.SphereGeometry(.010,6,4),alloy,[s*(d.width-.04),.53,zz]);}
   }
   // True scooped side intakes, with each car's characteristic outline.
   const intake=p['intake'+S],k=c.face;const shape=intakeOutline(type);
@@ -196,10 +199,9 @@ export function closedRaceCar(g,p,m,type,d,detail,hidden){
  const deckRows=[];for(let i=0;i<=10;i++){const t=i/10,z=-L+(wr-.08+L)*t,[,,top,inner]=bodyStation(type,d,z);deckRows.push([z,inner+.006,top-.049,c.rearDeck-.045+(base-c.rearDeck+.01)*t]);}ventedHood(p.engineCover,m,deckRows,[],detail,(u,z)=>deckPoint(type,d,u,z,true));
  if(['audi','mclaren','lambo','ferrari','apex'].includes(c.face)||c.prototype){
   const z0=-L+.46,z1=wr-.07,n=detail===1?9:4;
-  panel(p.engineCover,black,[[-.46,c.rearDeck+.018,z0],[.46,c.rearDeck+.018,z0],[.42,base-.015,z1],[-.42,base-.015,z1]]);
-  for(let j=0;j<n;j++){const t=j/(n-1),z=z0+(z1-z0)*t,y=c.rearDeck+.035+(base-c.rearDeck-.03)*t;box(p.engineCover,carbon,[0,y,z],[.87-.06*t,.013,.025],[-.18,0,0]);}
+  for(let j=0;j<n;j++){const t=j/(n-1),z=z0+(z1-z0)*t,w=.435-.03*t;fittedTrim(p.engineCover,black,type,d,-w,w,z-.025,z+.025,{rear:true,steps:detail===1?12:4});fittedTrim(p.engineCover,carbon,type,d,-w,w,z-.008,z+.009,{rear:true,lift:.005,steps:detail===1?12:4});}
  }
  if(c.face==='lambo'||c.prototype){const [top]=c.roof;part(p.roof,loft([[c.roof[3]-.35,.10,top-.04,.07],[c.roof[3]+.10,.16,top+.04,.07],[c.roof[3]+.40,.13,top+.05,.075]],16),paint);recess(p.roof,[[-.12,top+.01,c.roof[3]+.415],[.12,top+.01,c.roof[3]+.415],[.12,top+.115,c.roof[3]+.415],[-.12,top+.115,c.roof[3]+.415]],[0,0,-.10],m,detail,{frame:false});}
- fascia(p,c,d,m,detail,type);tailAndAero(p,c,d,m,detail);raceFinish(g,p,m,type,d,detail);
+ fascia(p,c,d,m,detail,type);tailAndAero(p,c,d,m,detail,type);raceFinish(g,p,m,type,d,detail);
  if(detail===1){const tow=new T.MeshStandardMaterial({color:0xb72a22,roughness:.7});part(p.rearBumper,new T.TorusGeometry(.040,.009,6,20),tow,[.25,.44,-L-.065]);}
 }

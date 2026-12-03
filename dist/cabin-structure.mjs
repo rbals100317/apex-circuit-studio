@@ -1,7 +1,7 @@
 import {isGT3,gt3Models,isSingleSeater,bodyConfig} from './vehicle-types.mjs';
 import * as T from './three.module.js';
 import {part,box,oval,tube,panel,loft} from './vehicle-geometry.mjs';
-const belt=new T.MeshStandardMaterial({color:0x99352d,roughness:.9}),net=new T.MeshStandardMaterial({color:0x202327,roughness:1,side:T.DoubleSide}),cage=new T.MeshStandardMaterial({color:0xa5abad,metalness:.45,roughness:.45}),red=new T.MeshStandardMaterial({color:0x9f3027,roughness:.5});
+const belt=new T.MeshStandardMaterial({color:0x99352d,roughness:.9}),red=new T.MeshStandardMaterial({color:0x9f3027,roughness:.5});
 function cylinderBetween(g,material,a,b,r){const av=new T.Vector3(...a),bv=new T.Vector3(...b),d=bv.clone().sub(av);const o=part(g,new T.CylinderGeometry(r,r,d.length(),10),material,av.clone().lerp(bv,.5).toArray());o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o;}
 function duct(g,carbon,metal,p,r=.055){part(g,new T.CylinderGeometry(r,r,.22,20,1,true),carbon,p,[1,1,1],[Math.PI/2,0,0]);for(let k=0;k<8;k++)part(g,new T.TorusGeometry(r,.003,4,20),metal,[p[0],p[1],p[2]-.1+k*.028]);}
 export function buildCabin(fixed,c,type,m){
@@ -30,22 +30,7 @@ export function buildCabin(fixed,c,type,m){
  const shades=[0x48737b,0xb34130,0x7a885d,0xc8b771];for(let i=0;i<12;i++){const mat=new T.MeshStandardMaterial({color:shades[i%4],emissive:shades[i%4],emissiveIntensity:.2});box(console,mat,[(i%3-1)*.06,.14-Math.floor(i/3)*.082,-.032],[.032,.029,.012]);}
  part(console,new T.CylinderGeometry(.025,.025,.018,16),red,[.065,-.17,-.044],[1,1,1],[Math.PI/2,0,0]);
  for(const x of [gt?-.32:-.38,gt?.60:.56])duct(fixed,carbon,metal,[x,c.dash[1]-.015,.50+dz],gt?.052:.042);
- for(const s of [-1,1]){
-  panel(fixed,carbon,[[s*.69,.87,.73],[s*.69,.88,-.90],[s*.7,.40,-.82],[s*.70,.4,.59]]);
-  tube(fixed,red,[[s*.672,.74,.17],[s*.655,.69,.10],[s*.672,.72,.02]],.009);
-  // GT tubular cage and endurance survival cell have different visible structures.
-  if(gt){const cfg=bodyConfig(type),roof=cfg.top-.065,rw=cfg.roofW-.02;
-   const back=[s*rw,roof,cfg.rearRoof+.07],front=[s*rw*.97,roof+.008,cfg.frontRoof-.025];tube(fixed,cage,[[s*.65,.37,-.82],back],.024);tube(fixed,cage,[back,front],.024);tube(fixed,cage,[front,[s*.72,cfg.glassBase-.01,.76]],.024);
-  }
-  tube(fixed,gt?cage:carbon,[[s*.66,.48,-.78],[s*.65,.86,.53]],gt?.024:.018);
-  tube(fixed,gt?cage:carbon,[[s*.66,.83,-.78],[s*.65,.49,.53]],gt?.022:.017);
- }
- if(gt){const cfg=bodyConfig(type),rw=cfg.roofW-.02;tube(fixed,cage,[[-rw,cfg.top-.065,cfg.rearRoof+.07],[0,cfg.top-.035,cfg.rearRoof+.07],[rw,cfg.top-.065,cfg.rearRoof+.07]],.025);}
- // Woven safety webbing: horizontal and vertical straps with a visible tension latch.
- const netX=sx-.27;
- for(let k=0;k<6;k++){const y=.58+k*.075;box(fixed,net,[netX,y,-.08],[.008,.019,.95]);}
- for(let k=0;k<8;k++)box(fixed,net,[netX,.77,-.50+k*.12],[.008,.39,.017]);
- box(fixed,red,[netX,.94,.40],[.025,.04,.06]);
+ // Vehicle-shaped door liners and a solid rear bed are supplied by finishCabinShell.
  box(fixed,carbon,[-.43,.37,-.33],[.36,.075,.55]);for(let i=0;i<3;i++)box(fixed,metal,[-.52+i*.09,.414,-.33],[.01,.008,.45]);
  cylinderBetween(fixed,red,[-.48,.45,.05],[-.48,.45,-.4],.065);for(const z of [-.02,-.32])part(fixed,new T.TorusGeometry(.068,.008,5,20),metal,[-.48,.45,z]);
 }

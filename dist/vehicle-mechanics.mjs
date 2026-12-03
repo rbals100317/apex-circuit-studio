@@ -4,7 +4,7 @@ import {part,box,oval,tube,panel,loft,bake} from './vehicle-geometry.mjs';
 export function mechanicalDetails(g,p,m,type,d,detail){
  const {carbon,alloy,black,trim}=m,formula=type==='formula',n=detail===1?6:3;
  // Far LOD keeps separate identities with compact silhouettes, not high-detail plumbing.
- if(detail<.5){box(p.engine,alloy,[0,.59,-1.08],[.55,.38,.65]);box(p.gearbox,alloy,[0,.38,-1.78],[.35,.28,.5]);for(const s of [-1,1]){box(p[s>0?'radiatorLeft':'radiatorRight'],alloy,[s*.54,.48,-.4],[.12,.35,.65]);box(p[s>0?'floorLeft':'floorRight'],carbon,[s*.67,.18,-.55],[.52,.045,2.4]);box(p.gearbox,alloy,[s*.4,.37,d.rear],[.8,.055,.055]);}box(p.exhaust,alloy,[0,.48,-2.06],[.12,.12,.5]);if(!formula){const y=type==='gt3'?1.3:1.14;box(p.rollcage,alloy,[0,y,-.7],[1,.04,.04]);for(const s of [-1,1])tube(p.rollcage,alloy,[[s*.65,.3,-.8],[s*.46,y,-.7],[s*.46,y,.1]],.025,.2);}return;}
+ if(detail<.5){box(p.engine,alloy,[0,.59,-1.08],[.55,.38,.65]);box(p.gearbox,alloy,[0,.38,-1.78],[.35,.28,.5]);for(const s of [-1,1]){box(p[s>0?'radiatorLeft':'radiatorRight'],alloy,[s*.54,.48,-.4],[.12,.35,.65]);box(p[s>0?'floorLeft':'floorRight'],carbon,[s*.67,.18,-.55],[.52,.045,2.4]);box(p.gearbox,alloy,[s*.4,.37,d.rear],[.8,.055,.055]);}box(p.exhaust,alloy,[0,.48,-2.06],[.12,.12,.5]);return;}
  const steel=alloy,copper=new T.MeshStandardMaterial({color:0x967453,metalness:.78,roughness:.43}),engine=p.engine,gear=p.gearbox;
  box(engine,steel,[0,.52,-1.08],[formula?.45:.64,.30,.66]);
  for(const s of [-1,1]){
@@ -23,11 +23,7 @@ export function mechanicalDetails(g,p,m,type,d,detail){
  box(engine,carbon,[0,.78,-1.12],[.26,.13,.50]);for(const s of [-1,1])for(let i=0;i<(detail===1?3:1);i++)tube(engine,steel,[[0,.78,-.94-i*.15],[s*.17,.81,-.94-i*.15],[s*.25,.68,-.94-i*.15]],.027,detail);
  tube(p.exhaust,copper,[[0,.4,-1.6],[0,.46,-1.9],[0,.58,-2.25]],.06,detail);
  if(!formula){
-  const cage=p.rollcage,gt=type==='gt3',roof=gt?1.36:1.19,w=gt?.49:.39;
-  tube(cage,steel,[[-.67,.31,-.8],[-w,roof,-.7],[w,roof,-.7],[.67,.31,-.8]],.025,detail);
-  tube(cage,steel,[[-.65,.36,-.82],[w,roof,-.7]],.022,detail);
-  for(const s of [-1,1]){tube(cage,steel,[[s*.66,.30,.46],[s*w,roof,.10],[s*w,roof,-.7],[s*.64,.31,-1.1]],.022,detail);tube(cage,steel,[[s*.66,.34,-.85],[s*.68,.72,.5]],.019,detail);}
-  box(cage,carbon,[0,.6,-.89],[1.20,.62,.03]);
+  const gt=type==='gt3';
   // Built once, shown only as this individual glazing panel takes damage.
   for(const [key,z,y] of [['windscreen',.78,gt?.94:.85],['rearWindow',-1.14,.91]]){
    const points=[];for(let ray=0;ray<9;ray++){const angle=ray*Math.PI*2/9,ox=.17,oy=y;points.push(ox,oy,z,ox+Math.cos(angle)*.17,oy+Math.sin(angle)*.10,z-.025,ox+Math.cos(angle)*.17,oy+Math.sin(angle)*.10,z-.025,ox+Math.cos(angle+.12)*.29,oy+Math.sin(angle+.12)*.17,z-.06);}

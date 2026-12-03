@@ -17,7 +17,7 @@ for(const type of Object.keys(vehicleDesigns)){
 }
 const car=makeCar('gt3_mclaren',0xffffff,0),roof=car.userData.parts.roof[0];
 let upward=0,total=0;roof.traverse(o=>{if(o.isMesh&&o.material===car.userData.paint){const n=o.geometry.attributes.normal;for(let i=0;i<n.count;i++){upward+=n.getY(i);total++;}}});assert(upward/total>.8,'outward roof normals');
-assert.equal(car.userData.high.userData.greenhouseRevision,2);
+assert.equal(car.userData.high.userData.greenhouseRevision,3);
 assert.equal(car.userData.high.userData.finishRevision,2);
 const medium=car.userData.parts.wheelFL[1].userData.spin;
 let spokes=0;medium.traverse(o=>{if(o.isMesh){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i++){const r=Math.hypot(p.getY(i),p.getZ(i));if(r>.07&&r<.20)spokes++;}}});assert(spokes>40,'medium wheel retains open spoke geometry');

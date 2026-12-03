@@ -35,4 +35,4 @@ export function carbonFinish(){
  }
  return new T.MeshPhysicalMaterial({name:'R2 woven satin carbon',map:carbonWeave,bumpMap:carbonWeave,bumpScale:.00035,color:0xffffff,roughness:.36,metalness:.12,clearcoat:.6,clearcoatRoughness:.24,side:T.DoubleSide});
 }
-export function glazingFinish(){return new T.MeshPhysicalMaterial({name:'R2 smoked laminated glass',color:0x385360,metalness:0,roughness:.045,ior:1.52,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:1.2,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});}
+export function glazingFinish(){return new T.MeshPhysicalMaterial({name:'R3 smoked laminated glass',color:0x385360,metalness:0,roughness:.045,ior:1.52,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:.95,transparent:true,opacity:.58,depthWrite:false,side:T.DoubleSide});}
