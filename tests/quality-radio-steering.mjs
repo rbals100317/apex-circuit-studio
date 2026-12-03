@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import * as T from '../dist/three.module.js';
+import {renderQuality,FrameBudget,applyCarQuality} from '../dist/render-quality.mjs';
+import {PhotographicRenderer} from '../dist/photographic-renderer.mjs';
+import {lowSpeedSteeringScale} from '../dist/steering.mjs';
+import {engineerVoice,engineerSpeech} from '../dist/radio-voice.mjs';
+import {radioAnswer} from '../dist/team-radio.mjs';
+import {RaceSim} from '../dist/race.mjs';
+import {buildTrack,preset,cars} from '../dist/track.mjs';
+const performance=renderQuality('performance'),ultra=renderQuality('ultra');assert(performance.roadSize>=1024&&performance.leafSize>=512&&performance.trees>=1550&&performance.grass>=16000&&performance.probeSize>=128);assert(ultra.roadSize>=2048&&ultra.probeSize>=256&&ultra.contact>0&&ultra.refine>0);assert(ultra.cloudOctaves>performance.cloudOctaves);
+const budget=new FrameBudget('performance');for(let i=0;i<3000;i++)budget.update(1/28);assert.equal(budget.scale,performance.minScale);const low=budget.scale;for(let i=0;i<100;i++)budget.update(1/120,false);assert.equal(budget.scale,low);assert.equal(budget.update(2),low);for(let i=0;i<6000;i++)budget.update(1/120);assert.equal(budget.scale,1);
+const lod=new T.LOD();for(let i=0;i<3;i++)lod.addLevel(new T.Group(),i*100);applyCarQuality(lod,'performance',true);lod.update(new T.PerspectiveCamera());assert(lod.levels[0].object.visible);assert.equal(lod.autoUpdate,false);applyCarQuality(lod,'performance',false);assert.equal(lod.levels[1].distance,performance.carNear);assert(lod.autoUpdate);
+let renders=0;const renderer={extensions:{has:()=>true},capabilities:{maxSamples:4},getDrawingBufferSize:v=>v.set(3840,2160),setRenderTarget(){},render(){renders++;}},finish=new PhotographicRenderer(renderer),camera=new T.PerspectiveCamera(),scene=new T.Scene();for(const quality of ['performance','high','ultra']){const p=renderQuality(quality);finish.setQuality(quality);finish.sunDirection=new T.Vector3(.5,1,.2).normalize();finish.resolutionScale=p.minScale;finish.render(scene,camera);assert.equal(finish.target.width,Math.round(p.cap*p.minScale));assert.equal(finish.material.defines.CONTACT_STEPS,p.contact);assert(finish.material.uniforms.contactStrength.value>0);}assert.equal(renders,15);finish.dispose();
+assert.equal(lowSpeedSteeringScale(0),.78);assert.equal(lowSpeedSteeringScale(22),1);for(let s=0;s<80;s+=.05){assert.equal(lowSpeedSteeringScale(s),lowSpeedSteeringScale(-s));assert(lowSpeedSteeringScale(s+.05)>=lowSpeedSteeringScale(s));assert(Math.abs(lowSpeedSteeringScale(s+.05)-lowSpeedSteeringScale(s))<.002);}
+assert.equal(engineerVoice([]),undefined);const ko={name:'Korean standard',lang:'ko-KR'},natural={name:'Natural Korean',lang:'ko-KR'},en={name:'Premium',lang:'en-US'};assert.equal(engineerVoice([ko,en,natural]),natural);assert.equal(engineerVoice([en]),en);assert(engineerSpeech({text:'KERS 100% · 2,500 PS / 40 kWh'}).includes('커스 100퍼센트'));assert(!engineerSpeech({text:'KERS 100% · 2,500 PS / 40 kWh'}).includes('PS'));
+for(const type of Object.keys(cars)){const sim=new RaceSim(buildTrack(preset('speed')),{car:type,count:1,laps:20});for(const topic of ['1','2','3','4','5','6','7','group:0']){const answer=radioAnswer(sim,sim.player,topic);assert(answer.speech?.length>0);assert(engineerSpeech(answer).length<=220);}}
+const empty=new RaceSim(buildTrack(preset('speed')),{car:'aether',count:1,laps:20});empty.player.attack={charge:0,active:false};assert(radioAnswer(empty,empty.player,'7').speech.includes('충전이 필요'));
+console.log('Quality feature budgets, adaptive bounds/recovery, LOD, HDR profiles, smooth reversible low-speed steering and concise radio voices passed (CPU/API checks).');

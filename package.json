@@ -1,0 +1,11 @@
+{
+  "name": "apex-circuit-studio",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node scripts/check-static.mjs",
+    "test": "node --test tests/vehicle-design-r1.mjs tests/renewal-foundation.mjs tests/deformation-normals-v46.mjs tests/renderer-lifecycle-v46.mjs tests/custom-garage-v45.mjs tests/cockpit-models.mjs tests/ai-safe-racing.mjs",
+    "serve": "python3 -m http.server 8080 --directory dist"
+  }
+}

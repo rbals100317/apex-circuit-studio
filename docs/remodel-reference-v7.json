@@ -1,0 +1,323 @@
+{
+  "date": "2026-10-19",
+  "vehiclePhotos": 30,
+  "barrierPhotos": 5,
+  "method": "All 35 photos visually reviewed in contact sheets; three cabin images also individually enlarged. Style references, not measured replicas. Ferrari references show 499P Modificata. Reference photos not shipped in game.",
+  "images": [
+    {
+      "kind": "porsche",
+      "index": 0,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-e47f7a5922dc376954e5ea55600a364512.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "805feeb93ae347f4acdc9cbc502d736ffb5a905483fd06e7abb13620b0b3f7ce",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 1,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-0ebafccbd4e934dbd8e9042880b45937e1.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "548651f8f9c2133befb767fe2b4ab0f5aa7d50cab31b3bf5422376997134dffa",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 2,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-1c5f261150227072a38848de206ffee140.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "90dfadef20fc17edc6bc1bc2764314c4bd949e1b3a0121474411615a67a31e65",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 3,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-2ea599ebe549b59096b809bd60f8507053.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "eeeb28e840d357baa4e562838886394daeeef6019fb45181e71be16f6b8a867c",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 4,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-7de38447fbe78d703832ef4700d1bca381.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "6245844526773a498be4419971e43b2908e260037abc4b4a4b55f1e20f3d13b4",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 5,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-9cb0b3fe89cd9c2cd73944ce402842cdb2.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "5ddca4fb11ba5440b1eea219f5253093f71d18f24b65b7f939945fb21a13b617",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 6,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-37c05bd298224c0800eaa0b1d0be9fef91.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "56234e52962d108b6309e2e3f6d9a6a8a38b52287f7affd9df11d284ef68a655",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 7,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-38f1aa24b6715ea095158012f0baba0874.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "d9b876c35185cd05b15416480360f18bc4651d2c520c2b733bfb4e402a6d75b9",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 8,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-51e2504b39a5f9e79e41faaee08d6aeede.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "dfd130eb0a5aa64192a25f6004f3738fb19cfefeb4c1fd72534228fdcaa96b4f",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 9,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-83705aa4653576face7f4bda90e36ca4ab.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "94fd26ffe3d9f1f2e5a83b8c193ad52093506e9a329ff4b72c91eec69774d69b",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 10,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-90583f017656192b1858c920007beb8dec.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "4531feca8578451f6187657f1dedc0f227b6c5260a1dea1b4e282641a718a6a9",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 11,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-b6c85bf5167d778559325b7d2025bd7109.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "6c970c088eb2a535583270a9e1138d708e1c710dcc07a829acfda4ae9c00c741",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 12,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-b168da2da842d8f35d0a994370863a7652.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "d8a7628948905220ec41b4699a643748f028030cf188413144da10a1e336da42",
+      "review": "contact-sheet",
+      "enlarged": true
+    },
+    {
+      "kind": "porsche",
+      "index": 13,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-e969e3fb4107047d597e2dfcb08f14deeb.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "56e5897f99f62766e14a40483995c20763d2c72d28e6915dc3a7e3fe3c7f2248",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "porsche",
+      "index": 14,
+      "url": "https://www.stuttcars.com/wp-content/uploads/2025/12/Porsche-911_GT3_R-2023-1280-f4fc48dbc72f636f425dff77009fce0d56.jpg",
+      "source": "https://www.stuttcars.com/porsche-911-gt3-r-2023-pictures-gallery/",
+      "sha256": "c2e489aef29bf204f20684a0ce2a91401021ee7cb78dc5a9bedd87c479b7e4e0",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "barrier",
+      "index": 0,
+      "url": "https://www.tecprobarriers.com/wp-content/uploads/2025/06/Baku-photographe.jpg",
+      "source": "https://www.tecprobarriers.com/en/segment/formula-1-automotive-motorcycle/",
+      "sha256": "abdca8c4a23d3932249a2ce0edbc734eb2abaaf52e8ab9ba2ef6a34bbae8c534",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "barrier",
+      "index": 1,
+      "url": "https://www.tecprobarriers.com/wp-content/uploads/2025/11/tecpro-barriers-R1-1.jpg",
+      "source": "https://www.tecprobarriers.com/en/segment/formula-1-automotive-motorcycle/",
+      "sha256": "591fad96e078d9bf85b0dedcb7a35b2d8e9d89fd68e9f906f90eace2c77906a2",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "barrier",
+      "index": 2,
+      "url": "https://www.tecprobarriers.com/wp-content/themes/theme-evs/images/Singapour-F1-2.jpg",
+      "source": "https://www.tecprobarriers.com/en/segment/formula-1-automotive-motorcycle/",
+      "sha256": "42e7ef5b4f7f3f8c610506271456bd7c82b8b72226a67b0eb4fdb2ce55f95c14",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "barrier",
+      "index": 3,
+      "url": "https://www.tecprobarriers.com/wp-content/themes/theme-evs/images/monaco-F1-3.jpg",
+      "source": "https://www.tecprobarriers.com/en/segment/formula-1-automotive-motorcycle/",
+      "sha256": "fc22447e0bc1cfdbc1e476b8eab42a0ef2ccb8d333e038cf11c1fdddef6c7282",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "barrier",
+      "index": 4,
+      "url": "https://www.tecprobarriers.com/wp-content/themes/theme-evs/images/Yas-Marina-Abu-Dhabi-8.jpg",
+      "source": "https://www.tecprobarriers.com/en/segment/formula-1-automotive-motorcycle/",
+      "sha256": "57ac07dba233c3528f66caa5d6f26a6315cedca292ea4226969e8c33cc02eda1",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "formula",
+      "index": 0,
+      "url": "https://images.ctfassets.net/1fvlg6xqnm65/74PcTXPsCC91EOjtc3RscZ/a9bc58bcbba2f0bb209f630183631a8b/M360743.JPG?w=1600",
+      "source": "https://www.mercedesamgf1.com/news/how-does-an-f1-steering-wheel-work",
+      "sha256": "1d12bb8144f1ba7e8ae3f2873b656992560180e2b0243dfa2c742d818c3585f8",
+      "review": "contact-sheet",
+      "enlarged": true
+    },
+    {
+      "kind": "formula",
+      "index": 1,
+      "url": "https://images.ctfassets.net/1fvlg6xqnm65/aQO6aBZV5lPCqvdXxWnaL/b52dd93cddd5ac0d285ba1064c4885b5/M360749.jpg?w=1600",
+      "source": "https://www.mercedesamgf1.com/news/how-does-an-f1-steering-wheel-work",
+      "sha256": "fb06c10c76528bfef3b365b75194d2b9dcd24a10d51cadbd8802a6dc55509a11",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "formula",
+      "index": 2,
+      "url": "https://images.ctfassets.net/1fvlg6xqnm65/bqS8jtS5cpctaIbBfIEYE/2095e526b3b482b9698e9c53647a91a7/M395640.jpg?w=1600",
+      "source": "https://www.mercedesamgf1.com/news/how-does-an-f1-steering-wheel-work",
+      "sha256": "d0fb55d395662ea353334b2bc16a42eaf58c3ef46fae834f37c4c55431858a95",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 0,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_FRONT_34_mlrrx4.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "5ca24ced48767391261d0453be0fbddb28248a027892a979b543bf5d272f4cf9",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 1,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_REAR_34_unabix.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "bcfb2c61e69636696eb51162da805f5d54aea577f53c05b02dbb5b1a7dc4663a",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 2,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_DETAIL_STEERING_vaixex.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "6b7e306aeb5ea5cf7e0cb151d0e3f899ae104066fd32aefd40cdda468abc5b82",
+      "review": "contact-sheet",
+      "enlarged": true
+    },
+    {
+      "kind": "hypercar",
+      "index": 3,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_FRONT_ens56y.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "84c1b530008246f749da9ae3cf1ffc16e22fbe0da11742c1dec3793dfb5afd39",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 4,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_SIDE_vskb5l.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "036cff0b8c509441ad9c23b6cf958a93283d56d44593987ecd962e747ba1a878",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 5,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_REAR_1_nxq6mj.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "cb18c19a434cc6ddb93c95e43fd07b56ae5d1f82522fba0af6ea117feed02da4",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 6,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_DETAIL_FRONT_jpbrys.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "3dfed5819f6c9a15aa06b51e073724f742c2baa959f649e6481d8db2c0179592",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 7,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_DETAIL_WING_TOP_vbvdjm.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "1696973112cc6025991db4acf104618980c78725d51fe27707406bf67b9a554a",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 8,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_DETAIL_SIDE_WHEEL_ycqfvv.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "eaf6b16154f9b6b134d601b578cb2c6c66f7a623143b3bda65b2c46d76cc9731",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 9,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_DETAIL_SIDE_svkstw.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "4f3b308829508138084f40aa209da5c76374a0be2a68d05ffa3a77c5b249e0fa",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 10,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_DETAIL_REAR_LED_LOW_fxh4ph.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "2ca74db6031732947dd9a29f4017b867bc9c1f9a93b15dc3aabe948c4905d56e",
+      "review": "contact-sheet",
+      "enlarged": false
+    },
+    {
+      "kind": "hypercar",
+      "index": 11,
+      "url": "https://images.autoexpress.co.uk/evo/2023/10/FERRARI_499P_MODIFICATA_FRONT_78_uoyixg.jpg",
+      "source": "https://www.autoexpress.co.uk/ferrari/361359/ferrari-499p-modificata-pictures",
+      "sha256": "5b528e002a837c62a29ccce5e9ff3f42ae1978ce7c0f7d5ecf6a1d9edc8ef8ad",
+      "review": "contact-sheet",
+      "enlarged": false
+    }
+  ]
+}
