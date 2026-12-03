@@ -21,7 +21,7 @@ for(const type of Object.keys(vehicleSpecs)){
  const car=makeCar(type,0xb8bec2,0),u=car.userData,d=modelDimensions[type];
  assert.equal(u.wheels[0].userData.baseZ-u.wheels[1].userData.baseZ,vehicleSpecs[type].wheelbase,type+' wheelbase');
  if(vehicleDesigns[type]){
-  assert.equal(u.high.userData.designId,type+':r1:'+designFor(type).face);
+  assert.equal(u.high.userData.designId,type+':r2:'+designFor(type).face);
   const hash=shapeHash(car);assert(!hashes.has(hash),type+' must not share another model shape');hashes.add(hash);
   assert.equal(u.parts.engine[0].userData.engineArchitecture,designFor(type).engine,type);
   assert(u.parts.frontBumper[0].children.length);assert(u.parts.intakeLeft[0].children.length);assert(u.parts.lightRearLeft[0].children.length);

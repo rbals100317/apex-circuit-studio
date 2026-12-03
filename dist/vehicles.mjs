@@ -5,7 +5,7 @@ import {finishCustomPaint,addCustomBody,addCustomWheel} from './custom-visual.mj
 import {normalizeCustom} from './custom-car.mjs';
 import {simplifyCarMaterials} from './low-spec.mjs';
 import {aetherModel} from './aether-model.mjs';
-import {paintFinish,rubberFinish} from './surface-finish.mjs';
+import {paintFinish,rubberFinish,carbonFinish,glazingFinish} from './surface-finish.mjs';
 import {wheelFaceDetail} from './wheel-detail.mjs';
 import {aeroStrut} from './body-refinement.mjs';
 import {singleSeaterFit} from './cockpit-fit.mjs';
@@ -21,9 +21,8 @@ import {addVehicleDetails} from './vehicle-details.mjs';
 import {formulaStructure} from './body-shell.mjs';
 import {quarterSurfacePoint} from './renewal-surface.mjs';
 import {createCockpit,cabins} from './cockpit.mjs';
-const carbon=new T.MeshPhysicalMaterial({color:0x11171a,roughness:.43,metalness:.22,clearcoat:.55,clearcoatRoughness:.23,anisotropy:.3,anisotropyRotation:.785,side:T.DoubleSide}),rubber=rubberFinish(),alloy=new T.MeshStandardMaterial({color:0x30383f,metalness:.88,roughness:.31}),rotor=new T.MeshStandardMaterial({color:0x4c5054,metalness:.6,roughness:.58}),black=new T.MeshStandardMaterial({color:0x04070a,roughness:.87,side:T.DoubleSide}),glass=new T.MeshPhysicalMaterial({color:0xb4c3c7,metalness:0,roughness:.055,ior:1.52,clearcoat:1,transparent:true,opacity:.30,depthWrite:false,side:T.DoubleSide}),lamp=new T.MeshStandardMaterial({color:0xe2f3ff,emissive:0xb0d4f5,emissiveIntensity:1.4,toneMapped:false}),white=new T.MeshStandardMaterial({color:0xd5d9d8,roughness:.4});
-let carbonReady=false;
-function finishMaterials(){if(carbonReady||typeof document==='undefined')return;const c=document.createElement('canvas');c.width=c.height=256;const ctx=c.getContext('2d');ctx.fillStyle='#161b1e';ctx.fillRect(0,0,256,256);for(let j=0;j<32;j++)for(let i=0;i<32;i++){const weave=(i+j)%4<2;ctx.fillStyle=weave?'#22282c':'#10161a';ctx.fillRect(i*8,j*8,8,8);ctx.fillStyle=weave?'#2b3034':'#1b2226';ctx.fillRect(i*8+(weave?1:0),j*8+(weave?0:1),weave?2:8,weave?8:2);}const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.repeat.set(9,9);texture.anisotropy=4;carbon.map=texture;carbon.bumpMap=texture;carbon.bumpScale=.00065;carbon.color.setHex(0xffffff);carbon.needsUpdate=true;carbonReady=true;}
+const carbon=carbonFinish(),rubber=rubberFinish(),alloy=new T.MeshStandardMaterial({color:0x30383f,metalness:.88,roughness:.31}),rotor=new T.MeshStandardMaterial({color:0x4c5054,metalness:.6,roughness:.58}),black=new T.MeshStandardMaterial({color:0x04070a,roughness:.87,side:T.DoubleSide}),glass=glazingFinish(),lamp=new T.MeshStandardMaterial({color:0xe2f3ff,emissive:0xb0d4f5,emissiveIntensity:1.4,toneMapped:false}),white=new T.MeshStandardMaterial({color:0xd5d9d8,roughness:.4});
+function finishMaterials(){}
 export const dimensions=modelDimensions;
 function label(type,id,customNumber=null){
  if(typeof document==='undefined')return null;const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d'),open=isSingleSeater(type);x.clearRect(0,0,512,256);
@@ -32,7 +31,7 @@ function label(type,id,customNumber=null){
 function wheel(x,z,type,detail,trim){const pivot=new T.Group(),spin=new T.Group(),brakes=new T.Group();pivot.add(brakes);brakes.name='Disc and caliper';pivot.position.set(x,.37,z);pivot.add(spin);const rotorFinish=detail===1?rotor.clone():rotor;if(detail===1){rotorFinish.emissive.setHex(0x912000);rotorFinish.emissiveIntensity=0;}const N=detail===1?64:detail===.5?24:12,r=.36,half=type==='aether'?(z>0?.17:.185):isSingleSeater(type)?(type==='formula_e'?.145:z<0?.205:.17):(z>0?.145:.17);
  // Rounded tyre cross section, open alloy barrel, visible brake rotor and central locking hub.
  const profile=[[.255,-half],[.31,-half],[.347,-half+.018],[r,-half+.055],[r,half-.055],[.347,half-.018],[.31,half],[.255,half]].map(p=>new T.Vector2(...p));part(spin,new T.LatheGeometry(new T.SplineCurve(profile).getPoints(detail===1?32:10),N),rubber,[0,0,0],[1,1,1],[0,0,Math.PI/2]);
- if(detail<1){for(const s of [-1,1])part(brakes,new T.RingGeometry(.07,.21,12),rotorFinish,[s*(half-.035),0,0],[1,1,1],[0,s*Math.PI/2,0]);box(brakes,trim,[half-.02,.04,-.15],[.04,.15,.082]);bake(brakes);for(const s of [-1,1])part(spin,new T.CircleGeometry(.23,detail===.5?16:10),alloy,[s*(half+.002),0,0],[1,1,1],[0,s*Math.PI/2,0]);bake(spin);pivot.userData={spin,brakes,front:z>0,baseX:x,baseZ:z,tyreKey:(z>0?'F':'R')+(x>0?'L':'R')};return pivot;}
+ if(detail<1){for(const s of [-1,1])part(brakes,new T.RingGeometry(.07,.21,12),rotorFinish,[s*(half-.035),0,0],[1,1,1],[0,s*Math.PI/2,0]);box(brakes,trim,[half-.02,.04,-.15],[.04,.15,.082]);bake(brakes);for(const s of [-1,1]){part(spin,new T.TorusGeometry(.239,.012,4,detail===.5?24:12),alloy,[s*(half+.002),0,0],[1,1,1],[0,Math.PI/2,0]);wheelFaceDetail(spin,type,alloy,carbon,half,s,detail===.5?24:12,detail);}bake(spin);pivot.userData={spin,brakes,front:z>0,baseX:x,baseZ:z,tyreKey:(z>0?'F':'R')+(x>0?'L':'R')};return pivot;}
  part(spin,new T.CylinderGeometry(.244,.244,half*1.91,N,1,true),alloy,[0,0,0],[1,1,1],[0,0,Math.PI/2]);
  for(const s of [-1,1]){const rot=[0,Math.PI/2,0];part(spin,new T.TorusGeometry(.245,.012,5,N),alloy,[s*half,0,0],[1,1,1],rot);part(brakes,new T.RingGeometry(.07,.214,N),rotorFinish,[s*(half-.035),0,0],[1,1,1],[0,s*Math.PI/2,0]);wheelFaceDetail(spin,type,alloy,carbon,half,s,N);
  part(spin,new T.CylinderGeometry(.047,.047,.019,detail===1?12:6),trim,[s*(half+.018),0,0],[1,1,1],[0,0,Math.PI/2]);box(brakes,trim,[s*(half-.02),.04,-.15],[.04,.15,.082]);

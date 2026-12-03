@@ -1,3 +1,4 @@
+import {stepExhaust} from './exhaust-events-r2.mjs';
 import {stepAether} from './aether-system.mjs';
 // Original synthesis tuning, inspired by six-cylinder race powertrains.
 // These are game sound profiles, not measured manufacturer telemetry.
@@ -25,10 +26,10 @@ export function stepPowertrain(v,dt){
  stepAether(v,dt);
  const p=v.type==='custom_gt'?engineProfiles[({v6:'gt3_ferrari',v8:'gt3_amg',v10:'gt3_lambo',v12:'custom_v12'})[v.spec.customEngine]||'gt3_ferrari']:engineProfiles[v.type]||engineProfiles.gt3,s=v.powertrain||(v.powertrain={gear:1,rpm:p.idle,load:0,shift:0,serial:0,up:true,boost:0});
  const stopped=v.retired||v.cleared||v.pitState==='service'||v.pitState==='tow';
- if(isElectric(v.type)){const speed=Math.abs(v.speed||0),load=stopped?0:clamp(Number(v.throttle)||0,0,1);s.load+=(load-s.load)*(1-Math.exp(-dt*12));s.rpm+=((stopped?0:speed/v.spec.max*p.redline)-s.rpm)*(1-Math.exp(-dt*14));s.gear=1;s.shift=s.boost=0;s.regen=stopped?0:clamp(Number(v.brakeInput)||0,0,1);v.rpm=s.rpm;v.gear=stopped||speed<.6&&!load?'N':v.speed<0||v.reverseSelected?'R':1;return s;}
+ if(isElectric(v.type)){const speed=Math.abs(v.speed||0),load=stopped?0:clamp(Number(v.throttle)||0,0,1);s.load+=(load-s.load)*(1-Math.exp(-dt*12));s.rpm+=((stopped?0:speed/v.spec.max*p.redline)-s.rpm)*(1-Math.exp(-dt*14));s.gear=1;s.shift=s.boost=0;s.regen=stopped?0:clamp(Number(v.brakeInput)||0,0,1);v.rpm=s.rpm;v.gear=stopped||speed<.6&&!load?'N':v.speed<0||v.reverseSelected?'R':1;stepExhaust(v,p,dt);return s;}
  const load=stopped?0:clamp(Number(v.throttle)||0,0,1),speed=Math.abs(v.speed||0),max=v.spec.max,reversing=v.speed<-.05||v.reverseSelected||v.reverseTime>0;
  s.shift=Math.max(0,s.shift-dt);s.load+=(load-s.load)*(1-Math.exp(-dt*12));
- if(reversing){s.gear=1;s.shift=0;const rpm=stopped?0:Math.min(p.redline,Math.max(p.idle,speed/(45/3.6)*p.redline*.85+load*p.idle*.35));s.rpm+=(rpm-s.rpm)*(1-Math.exp(-dt*14));v.gear=stopped?'N':'R';v.rpm=s.rpm;return s;}
+ if(reversing){s.gear=1;s.shift=0;const rpm=stopped?0:Math.min(p.redline,Math.max(p.idle,speed/(45/3.6)*p.redline*.85+load*p.idle*.35));s.rpm+=(rpm-s.rpm)*(1-Math.exp(-dt*14));v.gear=stopped?'N':'R';v.rpm=s.rpm;stepExhaust(v,p,dt);return s;}
  let wheelRPM=speed/(max*p.gears[s.gear-1])*p.redline;
  if(!stopped&&s.shift===0){let gear=s.gear;
   if(wheelRPM>p.redline*.96&&gear<p.gears.length)gear++;
@@ -38,5 +39,5 @@ export function stepPowertrain(v,dt){
  const clutch=clamp(1-speed/13,0,1),target=stopped?0:clamp(Math.max(p.idle,wheelRPM)+clutch*load*(p.redline*.45-p.idle),p.idle,p.redline);
  s.rpm+=(target-s.rpm)*(1-Math.exp(-dt*(s.shift>0?28:14)));
  s.boost+=((p.turbo?load*clamp((s.rpm/p.redline-.25)*1.5,0,1):0)-s.boost)*(1-Math.exp(-dt*(load>.2?3:9)));
- v.gear=stopped||speed<.6&&!load?'N':s.gear;v.rpm=s.rpm;return s;
+ v.gear=stopped||speed<.6&&!load?'N':s.gear;v.rpm=s.rpm;stepExhaust(v,p,dt);return s;
 }

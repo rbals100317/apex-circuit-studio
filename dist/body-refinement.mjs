@@ -2,17 +2,17 @@ import * as T from './three.module.js';
 import {part,box,panel,tube,surface,loft} from './vehicle-geometry.mjs';
 // Continuous shared-vertex bonnet skin with real omitted vent cells. The return,
 // cavity walls, recessed floor and slats belong to the removable bonnet assembly.
-export function ventedHood(group,{paint,carbon,black},rows,vents,detail=1){
+export function ventedHood(group,{paint,carbon,black},rows,vents,detail=1,pointFn=null){
  const steps=detail===1?10:detail===.5?5:3,xs=new Set([-1,1]),zs=new Set(rows.map(r=>r[0]));
  for(let i=0;i<=steps*2;i++)xs.add(-1+i/steps);
  for(let i=0;i<rows.length-1;i++)for(let j=1;j<=steps;j++)zs.add(rows[i][0]+(rows[i+1][0]-rows[i][0])*j/steps);
  for(const v of vents){xs.add(v.u1);xs.add(v.u2);zs.add(v.z1);zs.add(v.z2);}
  const us=[...xs].sort((a,b)=>a-b),zz=[...zs].sort((a,b)=>a-b);
- function point(u,z,lower=0){let i=0;while(i<rows.length-2&&rows[i+1][0]<z)i++;const a=rows[i],b=rows[i+1],t=(z-a[0])/(b[0]-a[0]),w=a[1]+(b[1]-a[1])*t,y=a[2]+(b[2]-a[2])*t;const center=(a[3]??a[2]+.026)+((b[3]??b[2]+.026)-(a[3]??a[2]+.026))*t;return [u*w,y+(center-y)*(1-u*u)-lower,z];}
+ function point(u,z,lower=0){if(pointFn){const p=pointFn(u,z);p[1]-=lower;return p;}let i=0;while(i<rows.length-2&&rows[i+1][0]<z)i++;const a=rows[i],b=rows[i+1],t=(z-a[0])/(b[0]-a[0]),w=a[1]+(b[1]-a[1])*t,y=a[2]+(b[2]-a[2])*t;const center=(a[3]??a[2]+.026)+((b[3]??b[2]+.026)-(a[3]??a[2]+.026))*t;return [u*w,y+(center-y)*(1-u*u)-lower,z];}
  const vertices=[],ix=[];for(const z of zz)for(const u of us)vertices.push(point(u,z));
  for(let j=0;j<zz.length-1;j++)for(let i=0;i<us.length-1;i++){
   const u=(us[i]+us[i+1])/2,z=(zz[j]+zz[j+1])/2;if(vents.some(v=>u>v.u1&&u<v.u2&&z>v.z1&&z<v.z2))continue;
-  const a=j*us.length+i;ix.push(a,a+1,a+us.length,a+1,a+us.length+1,a+us.length);
+  const a=j*us.length+i;ix.push(a,a+us.length,a+1,a+1,a+us.length,a+us.length+1);
  }
  const skin=surface(group,paint,vertices,ix);skin.userData.ventedHood=true;
  // Rolled outer rim gives the sheet a visible edge from low and exploded views.

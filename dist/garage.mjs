@@ -41,5 +41,5 @@ export function refreshGarageDetail(){show([...document.querySelectorAll('[data-
 
 function fallbackPreviews(types){
  for(const b of document.querySelectorAll('[data-garage-view]')){b.disabled=true;b.title='3D 시점 변경에는 그래픽 가속이 필요해요.';}
- for(const type of types){const key=selected+':'+type;if(cache.has(key))continue;const image=new Image();image.onload=()=>{const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);cache.set(key,canvas);show(types);const label=document.querySelector(`[data-car="${type}"] canvas`);label?.setAttribute('aria-label',cars[type].name+' 기본 사양 정지 렌더');};image.src='./assets/models/'+type+'.webp';}
+ for(const type of types){const key=selected+':'+type;if(cache.has(key))continue;const image=new Image();image.onload=()=>{const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);cache.set(key,canvas);show(types);const label=document.querySelector(`[data-car="${type}"] canvas`);label?.setAttribute('aria-label',cars[type].name+' 기본 사양 정지 렌더');};image.src='./assets/models/'+type+'.webp?v=2';}
 }

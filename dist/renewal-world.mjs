@@ -42,7 +42,7 @@ export function createLandscape(world,span){
  world.ground=(x,z)=>terrainHeight(track,x,z);const geometry=new T.PlaneGeometry(span,span,N,N);geometry.rotateX(-Math.PI/2);const p=geometry.attributes.position,colors=[];
  const light=new T.Color(desert?0xb7a07e:0x718154),dark=new T.Color(desert?0x92816b:0x45593b);
  for(let i=0;i<p.count;i++){const x=p.getX(i)+world.center.x,z=p.getZ(i)+world.center.z,y=world.ground(x,z);p.setXYZ(i,x,y,z);const c=dark.clone().lerp(light,.50+.18*Math.sin(x*.027)*Math.cos(z*.019)+random()*.12);colors.push(c.r,c.g,c.b);}
- geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();const grain=grainMap('grass',256);grain.repeat.set(span/7,span/7);const mat=new T.MeshStandardMaterial({vertexColors:true,map:grain,roughness:1,bumpMap:grain,bumpScale:.035});const ground=new T.Mesh(geometry,mat);ground.receiveShadow=true;root.add(ground);
+ geometry.setAttribute('color',new T.Float32BufferAttribute(colors,3));geometry.computeVertexNormals();const grain=grainMap('grass',256);grain.repeat.set(span/7,span/7);grain.colorSpace=T.SRGBColorSpace;const mat=new T.MeshStandardMaterial({vertexColors:true,map:grain,roughness:1,bumpMap:grain,bumpScale:.035});const ground=new T.Mesh(geometry,mat);ground.receiveShadow=true;root.add(ground);
  // Layered alpha-cutout foliage, shared instance geometry; no sphere-shaped trees.
  const count=desert?220:performanceMode?620:1400,leaf=new T.MeshStandardMaterial({map:leafTexture(),alphaTest:.48,side:T.DoubleSide,roughness:1,color:0x42633b});
  const leaves=new T.InstancedMesh(new T.PlaneGeometry(1,1),leaf,count*9),trunks=new T.InstancedMesh(new T.CylinderGeometry(.12,.24,1,6),new T.MeshStandardMaterial({color:0x675447,roughness:1}),count),dummy=new T.Object3D();let used=0;
@@ -59,6 +59,6 @@ export function createLandscape(world,span){
 }
 export function asphaltTexture(renderer){
  const size=512,a=new Uint8Array(size*size*4),random=rng(4251);
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4,grain=random(),speck=random();const v=98+grain*23+(speck>.975?24:0)+Math.sin(y*.065)*2;a[i]=v;a[i+1]=v+1;a[i+2]=v+3;a[i+3]=255;}
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const i=(y*size+x)*4,grain=random(),speck=random();const v=89+grain*29+(speck>.972?30:0)+Math.sin(y*.065)*3+Math.sin(x*.039)*Math.cos(y*.027)*5;a[i]=v;a[i+1]=v+1;a[i+2]=v+3;a[i+3]=255;}
  const t=new T.DataTexture(a,size,size);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());t.needsUpdate=true;return t;
 }

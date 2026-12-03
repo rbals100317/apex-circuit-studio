@@ -1,3 +1,4 @@
+import {exhaustPorts} from './exhaust-layout-r2.mjs';
 import * as T from './three.module.js';
 import {part,box,oval,loft,tube,panel} from './vehicle-geometry.mjs';
 import {designFor,vehicleDesigns} from './vehicle-designs.mjs';
@@ -52,11 +53,13 @@ export function refineHardware(g,p,type,d,m,detail,custom){
  for(const s of [-1,1]){rod(p.gearbox,alloy,[0,.37,d.rear],[s*(d.width-.12),.37,d.rear],.027,detail);oval(p.gearbox,black,[s*.65,.37,d.rear],[.08,.055,.055]);}
  if(front)rod(p.gearbox,alloy,[0,.32,z-.35],[0,.32,d.rear],.034,detail);
  // Engine-specific routing, rear outlets or GT front-engine side exhausts.
- const sideExit=['gt3_amg','gt3_mustang'].includes(type),[ex,ey]=c.exhaust;
- for(const s of [-1,1]){const tail=sideExit?[s*(d.width+.005),.29,-.61]:[s*ex,ey,-d.length/2-.06],start=[s*.4,y-.12,z-.45];
-  tube(p.exhaust,bronze,[start,[s*.44,.27,sideExit?-.42:-1.72],tail],.037,detail);
-  const out=part(p.exhaust,new T.CylinderGeometry(.050,.054,.14,detail===1?20:8,1,true),alloy,tail,[1,1,1],sideExit?[0,0,Math.PI/2]:[Math.PI/2,0,0]);
-  oval(p.exhaust,black,sideExit?[tail[0]+s*.072,tail[1],tail[2]]:[tail[0],tail[1],tail[2]-.072],sideExit?[.004,.043,.043]:[.043,.043,.004]);
+ for(const port of exhaustPorts(type)){
+  const dir=new T.Vector3(...port.direction),lip=new T.Vector3(...port.p),tail=lip.clone().addScaledVector(dir,-.072),s=Math.sign(port.p[0])||1;
+  const sideExit=dir.x!==0,start=[s*.4,y-.12,z-.45];
+  tube(p.exhaust,bronze,[start,[s*.44,.27,sideExit?-.42:-1.72],tail.toArray()],.037,detail);
+  const out=part(p.exhaust,new T.CylinderGeometry(.050,.054,.14,detail===1?24:10,1,true),alloy,tail.toArray());out.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);
+  // Dark bore is recessed, leaving a visible titanium rim and an open mouth.
+  const bore=lip.clone().addScaledVector(dir,-.035);oval(p.exhaust,black,bore.toArray(),sideExit?[.004,.043,.043]:[.043,.043,.004]);
  }
  // Radiator fins sit behind actual air inlets. No rear-mounted engine on the Mustang.
  for(const s of [-1,1]){const rad=p['radiator'+(s>0?'Left':'Right')];rad.clear();rad.position.set(0,0,0);const rz=front?d.front+.39:-.61,rx=front?s*.35:s*.73;

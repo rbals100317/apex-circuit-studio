@@ -5,16 +5,23 @@ args=sys.argv[sys.argv.index('--')+1:]
 source,out=args[0:2]
 views=args[2:] or ['front','rear','side']
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
-data=json.load(open(source)); mats={}
+data=json.load(open(source)); mats={}; textures={}
+for key,t in data.get('textures',{}).items():
+ im=bpy.data.images.new(key,width=t['width'],height=t['height'],alpha=True);im.colorspace_settings.name='Non-Color';im.pixels=[v/255 if i%4==3 else ((v/255)/12.92 if v/255<=.04045 else ((v/255+.055)/1.055)**2.4) for i,v in enumerate(t['data'])];im.pack();textures[key]=(im,t['repeat'])
 for m in data['meshes']:
  p=m['p'];verts=[(p[i],-p[i+2],p[i+1]) for i in range(0,len(p),3)];ix=m['indices'];faces=[ix[i:i+3] for i in range(0,len(ix),3)]
  mesh=bpy.data.meshes.new(m['name']);mesh.from_pydata(verts,[],faces);mesh.update();obj=bpy.data.objects.new(m['name'],mesh);bpy.context.collection.objects.link(obj)
  for face in mesh.polygons:face.use_smooth=True
  if 'n' in m:
   n=m['n'];mesh.normals_split_custom_set_from_vertices([(n[i],-n[i+2],n[i+1]) for i in range(0,len(n),3)])
- key=tuple(m['color']+[m['metalness'],m['roughness'],m['alpha']]+m['em'])
+ if m.get('uv'):
+  uv=mesh.uv_layers.new(name='UVMap')
+  for loop in mesh.loops: uv.data[loop.index].uv=m['uv'][loop.vertex_index*2:loop.vertex_index*2+2]
+ key=tuple(m['color']+[m['metalness'],m['roughness'],m['alpha']]+m['em']+[m.get('map')])
  if key not in mats:
   mat=bpy.data.materials.new(m['name']);mat.use_nodes=True;n=mat.node_tree.nodes.get('Principled BSDF');n.inputs['Base Color'].default_value=(*m['color'],1);n.inputs['Metallic'].default_value=m['metalness'];n.inputs['Roughness'].default_value=m['roughness']
+  if m.get('map') in textures:
+   im,repeat=textures[m['map']];tex=mat.node_tree.nodes.new('ShaderNodeTexImage');tex.image=im;coord=mat.node_tree.nodes.new('ShaderNodeTexCoord');mapping=mat.node_tree.nodes.new('ShaderNodeVectorMath');mapping.operation='MULTIPLY';mapping.inputs[1].default_value=(*repeat,1);mat.node_tree.links.new(coord.outputs['UV'],mapping.inputs[0]);mat.node_tree.links.new(mapping.outputs[0],tex.inputs[0]);mat.node_tree.links.new(tex.outputs['Color'],n.inputs['Base Color'])
   n.inputs['Emission Color'].default_value=(*m['em'],1);n.inputs['Emission Strength'].default_value=1
   if m['paint']:n.inputs['Coat Weight'].default_value=.75;n.inputs['Coat Roughness'].default_value=.15
   if m['alpha']<.8:

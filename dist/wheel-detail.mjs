@@ -13,7 +13,7 @@ function blade(group,material,side,half,a,r0,r1,spread){
  const points=[];for(const x of [side*(half+.006),side*(half-.008)])for(const [r,t] of [[r0,-.007],[r1,spread-.006],[r1,spread+.006],[r0,.007]])points.push([x,Math.sin(a)*r+Math.cos(a)*t,Math.cos(a)*r-Math.sin(a)*t]);
  surface(group,material,points,[0,1,2,0,2,3,4,7,6,4,6,5,0,4,5,0,5,1,1,5,6,1,6,2,2,6,7,2,7,3,3,7,4,3,4,0]);
 }
-export function wheelFaceDetail(spin,type,alloy,carbon,half,side,N){
+export function wheelFaceDetail(spin,type,alloy,carbon,half,side,N,detail=1){
  const rot=[0,side*Math.PI/2,0];
  if(type==='formula'){
   // Contemporary F1 aero cover, recessed centre-lock and narrow cooling ring.
@@ -23,7 +23,7 @@ export function wheelFaceDetail(spin,type,alloy,carbon,half,side,N){
   const pairs=type==='indycar'?6:type.startsWith('wec_')||type==='hypercar'?7:type==='gt3_amg'?6:type==='aether'?7:5;
   for(let k=0;k<pairs;k++){const a=k/pairs*Math.PI*2;blade(spin,alloy,side,half,a,.055,.135,0);for(const branch of [-1,1])blade(spin,alloy,side,half,a,.13,.234,(type==='gt3_mclaren'?.022:type==='gt3_mustang'?.044:type==='gt3_audi'?.027:.032)*branch+(type==='gt3_mclaren'?.016:0));}
  }
- part(spin,new T.TorusGeometry(.066,.006,5,32),alloy,[side*(half+.011),0,0],[1,1,1],[0,Math.PI/2,0]);
- if(type!=='formula'){for(let i=0;i<5;i++){const a=i/5*Math.PI*2;part(spin,new T.SphereGeometry(.008,6,4),alloy,[side*(half+.014),Math.sin(a)*.061,Math.cos(a)*.061]);}part(spin,new T.CylinderGeometry(.006,.006,.027,8),carbon,[side*(half-.002),.205,.07],[1,1,1],[0,0,Math.PI/2]);}
- const decal=sidewall(type);if(decal)part(spin,new T.RingGeometry(.284,.343,N),decal,[side*(half+.009),0,0],[1,1,1],rot);
+ if(detail===1)part(spin,new T.TorusGeometry(.066,.006,5,32),alloy,[side*(half+.011),0,0],[1,1,1],[0,Math.PI/2,0]);
+ if(detail===1&&type!=='formula'){for(let i=0;i<5;i++){const a=i/5*Math.PI*2;part(spin,new T.SphereGeometry(.008,6,4),alloy,[side*(half+.014),Math.sin(a)*.061,Math.cos(a)*.061]);}part(spin,new T.CylinderGeometry(.006,.006,.027,8),carbon,[side*(half-.002),.205,.07],[1,1,1],[0,0,Math.PI/2]);}
+ const decal=detail===1?sidewall(type):null;if(decal)part(spin,new T.RingGeometry(.284,.343,N),decal,[side*(half+.009),0,0],[1,1,1],rot);
 }

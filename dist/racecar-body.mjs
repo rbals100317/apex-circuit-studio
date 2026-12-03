@@ -1,13 +1,16 @@
+import {refinedGreenhouse,raceFinish} from './model-refinement-r2.mjs';
 import * as T from './three.module.js';
-import {part,box,oval,panel,tube,loft,surface,wing,honeycomb} from './vehicle-geometry.mjs';
-import {sculptedQuarter,quarterSurfacePoint} from './renewal-surface.mjs';
+import {part,box,oval,panel,tube,loft,surface,wing,honeycomb,bake} from './vehicle-geometry.mjs';
+import {sculptedQuarter,quarterSurfacePoint,bodyStation,deckPoint,upperBodyPoint} from './renewal-surface.mjs';
 import {openingSurface} from './body-openings.mjs';
-import {ventedHood,curvedBodyPatch} from './body-refinement.mjs';
-import {laminatedWindow} from './body-finishing.mjs';
-import {designFor,sampleDesign,intakeOutline,pointInOutline} from './vehicle-designs.mjs';
+import {ventedHood} from './body-refinement.mjs';
+import {designFor,intakeOutline} from './vehicle-designs.mjs';
 
 // The same authored assemblies are used on track, in the garage and as debris.
 // Cavity walls, panel returns and lenses are actual geometry rather than paint.
+function roundedOutline(points,amount=.12){
+ return points.flatMap((p,i)=>{const prev=points[(i+points.length-1)%points.length],next=points[(i+1)%points.length];return [p.map((v,k)=>v+(prev[k]-v)*amount),p.map((v,k)=>v+(next[k]-v)*amount)];});
+}
 function recess(g,outline,depth,m,detail,{mesh=false,frame=true}={}){
  const center=outline.reduce((a,p)=>a.map((v,k)=>v+p[k]/outline.length),[0,0,0]);
  const inner=outline.map(p=>p.map((v,k)=>center[k]+(v-center[k])*.92+depth[k]*.18));
@@ -17,16 +20,16 @@ function recess(g,outline,depth,m,detail,{mesh=false,frame=true}={}){
  if(mesh&&detail===1){const xs=back.map(p=>p[0]),ys=back.map(p=>p[1]);honeycomb(g,m.alloy,[center[0],center[1],center[2]+depth[2]],[Math.max(...xs)-Math.min(...xs)-.05,Math.max(...ys)-Math.min(...ys)-.07,.006],detail);}
  return back;
 }
-function facePoly(g,xy,z,m,depth=.095,detail=1){(g.userData.frontOpenings??=[]).push(xy);return recess(g,xy.map(([x,y])=>[x,y,z-Math.abs(x)*.025]),[0,0,-depth],m,detail);}
-function fascia(p,c,d,m,detail){
+function facePoly(g,xy,z,m,depth=.095,detail=1){xy=roundedOutline(xy,.08);(g.userData.frontOpenings??=[]).push(xy);return recess(g,xy.map(([x,y])=>[x,y,z-Math.abs(x)*.025]),[0,0,-depth],m,detail);}
+function fascia(p,c,d,m,detail,type){
  const L=d.length/2,z=L+.008,b=p.frontBumper,k=c.face,{paint,carbon,black,lamp,brake,alloy}=m;
  b.userData.designFeature=k+' dedicated fascia';
  // Independent upper brow, side returns and bottom bumper: no solid block behind openings.
- const noseY=c.shoulder[5];part(b,loft([[L-.22,d.width*.88,noseY-.06,.065],[L-.035,d.width*c.nose,noseY-.075,.055],[L+.018,d.width*c.nose*.94,noseY-.105,.028]],detail===1?40:20),paint);
+ const noseY=c.shoulder[5]; // The fascia's top follows the bonnet, without a floating crossbar.
  for(const s of [-1,1]){
   part(b,loft([[L-.25,.065,.43,.19],[L-.05,.060,.40,.16],[L+.018,.035,.38,.10]],20),paint,[s*(d.width*c.nose-.04),0,0]);
   const l=p[s>0?'lightLeft':'lightRight'],pts=a=>a.map(([x,y,zz=0])=>[s*x,y-(k==='audi'?.085:k==='mclaren'?.08:0),z+zz]);
-  const lens=(a)=>{const outline=pts(a),center=outline.reduce((v,p)=>v.map((q,k)=>q+p[k]/outline.length),[0,0,0]);recess(l,outline,[0,0,-.045],m,detail);const o=panel(l,black,outline.map(p=>p.map((q,k)=>center[k]+(q-center[k])*.955+(k===2?.004:0))));tube(l,carbon,[...outline,outline[0]],.005,detail);return o;};
+  const lens=(a)=>{const outline=roundedOutline(pts(a),k==='lambo'?.06:.16),center=outline.reduce((v,p)=>v.map((q,k)=>q+p[k]/outline.length),[0,0,0]);l.userData.lensOutline=outline;recess(l,outline,[0,0,-.045],m,detail);const o=panel(l,black,outline.map(p=>p.map((q,k)=>center[k]+(q-center[k])*.955+(k===2?.004:0))));tube(l,carbon,[...outline,outline[0]],.005,detail);if(detail===1){const lens=panel(l,m.glass,outline.map(p=>[p[0],p[1],p[2]+.009]));lens.castShadow=false;}return o;};
   const led=(a,r=.011)=>tube(l,lamp,pts(a),r,detail);
   if(k==='porsche'){
    const assembly=new T.Group();l.add(assembly);assembly.position.set(s*.75,.80,L-.23);assembly.rotation.x=-.42;
@@ -35,8 +38,8 @@ function fascia(p,c,d,m,detail){
    for(const x of [-.058,.058])for(const y of [-.064,.064]){oval(assembly,alloy,[x,y,.045],[.038,.038,.018]);oval(assembly,lamp,[x,y,.060],[.024,.024,.012]);}
    facePoly(b,[[s*.58,.31],[s*.90,.33],[s*.87,.53],[s*.57,.52]],z,m,.11,detail);
   }else if(k==='mclaren'){
-   const eye=[[.47,.64,-.010],[.54,.75,-.065],[.81,.83,-.19],[.93,.76,-.13],[.91,.60,-.025],[.73,.56,.008]];
-   recess(l,pts(eye),[0,-.025,-.10],m,detail,{frame:false});panel(l,black,pts(eye).map(a=>[a[0],a[1],a[2]+.006]));
+   const eye=roundedOutline([[.47,.64,-.010],[.54,.75,-.065],[.81,.83,-.19],[.93,.76,-.13],[.91,.60,-.025],[.73,.56,.008]],.23);
+   l.userData.lensOutline=pts(eye);recess(l,pts(eye),[0,-.025,-.10],m,detail,{frame:false});panel(l,black,pts(eye).map(a=>[a[0],a[1],a[2]+.006]));
    led([[.52,.665,.010],[.63,.715,-.035],[.77,.758,-.105],[.88,.744,-.103]],.010);
    if(detail>=.5)for(let i=0;i<3;i++)oval(l,lamp,[s*(.64+i*.075),.584+i*.022,z-.025-i*.041],[.018,.015,.012]);
   }else if(k==='audi'){
@@ -79,13 +82,13 @@ function fascia(p,c,d,m,detail){
     lens([[.69,.77,.025],[.93,.82,-.04],[.94,.68,.025],[.70,.66,.04]]);for(const x of [.76,.87])led([[x-.03,.77,.04],[x,.69,.05],[x+.03,.765,.02]],.011);
    }else if(k==='963'){
     lens([[.65,.79,-.015],[.92,.84,-.10],[.94,.65,.024],[.66,.64,.05]]);
-    for(const x of [.72,.85])for(const y of [.70,.77])box(l,lamp,[s*x,y,z+.031-(y-.70)*.6],[.055,.026,.018]);
+    led([[.67,.69,.042],[.91,.705,-.003]],.012);for(const x of [.72,.85])box(l,lamp,[s*x,.75,z-.006],[.055,.020,.018]);
    }else if(k==='499p'){
     lens([[.62,.73,.02],[.92,.80,-.09],[.94,.64,.025],[.64,.61,.04]]);led([[.66,.724,.04],[.89,.737,-.02]],.010);for(const x of [.69,.76,.83,.90])box(l,lamp,[s*x,.67,z+.04],[.032,.027,.015]);
    }else{
     lens([[.64,.79,-.01],[.92,.85,-.11],[.94,.64,.035],[.66,.63,.045]]);for(let i=0;i<3;i++)led([[.68,.67+i*.052,.05-i*.026],[.89,.69+i*.052,.01-i*.026]],.008);
    }
-   facePoly(b,[[s*.44,.24],[s*.89,.27],[s*.81,.56],[s*.49,.52]],z-.015,m,.22,detail);
+   if(k!=='mhybrid')facePoly(b,[[s*.44,.24],[s*.89,.27],[s*.81,.56],[s*.49,.52]],z-.015,m,.22,detail);
   }
  }
  if(['audi','mustang','amg','aston','mclaren','porsche','ferrari','apex'].includes(k)){
@@ -97,13 +100,28 @@ function fascia(p,c,d,m,detail){
  }
  if(k==='mustang'){facePoly(b,[[-.60,.53],[-.69,.27],[.69,.27],[.60,.53]],z+.01,m,.19,detail);for(const s of [-1,1])tube(b,paint,[[s*.66,.53,z+.018],[s*.80,.55,z-.01],[s*.94,.32,z-.03]],.028,detail);}
  if(k==='mhybrid')for(const s of [-1,1]){
-  facePoly(b,[[s*.045,.28],[s*.29,.28],[s*.40,.66],[s*.31,.75],[s*.055,.73]],z+.02,m,.17,detail);
-  tube(b,lamp,[[s*.07,.31,z+.03],[s*.28,.32,z+.03],[s*.36,.66,z+.025],[s*.10,.70,z+.02]],.005,detail);
+  facePoly(b,[[s*.045,.30],[s*.60,.29],[s*.67,.61],[s*.47,.73],[s*.065,.66]],z+.02,m,.17,detail);
+  tube(b,lamp,[[s*.07,.32,z+.03],[s*.57,.31,z+.03],[s*.64,.60,z+.025],[s*.47,.70,z+.02],[s*.085,.64,z+.02]],.005,detail);
+ }
+ // Match the photographed sloping lamp planes, then build a curved painted
+ // shoulder around each lens instead of leaving a freestanding black box.
+ for(const side of [-1,1]){
+  const light=p[side>0?'lightLeft':'lightRight'],outline=light.userData.lensOutline;if(!outline)continue;
+  const lower={bmw:.065,mustang:.075,amg:.035,aston:.035,ferrari:.025,lambo:.018}[k]||0;
+  const slope=c.prototype?.22:['bmw','mustang','amg','aston','audi'].includes(k)?.65:.12;
+  const transform=q=>[q[0],q[1]-lower,q[2]-Math.max(0,q[1]-.61)*slope];
+  bake(light);for(const mesh of light.children){if(!mesh.isMesh)continue;const pos=mesh.geometry.attributes.position;for(let i=0;i<pos.count;i++)pos.setXYZ(i,...transform([pos.getX(i),pos.getY(i),pos.getZ(i)]));pos.needsUpdate=true;mesh.geometry.computeVertexNormals();}
+  const edge=outline.map(transform),verts=[],ix=[],R=detail===1?5:2;
+  for(let j=0;j<=R;j++)for(let i=0;i<=edge.length;i++){
+   const a=edge[i%edge.length],b=upperBodyPoint(type,d,a[0],a[2]-.24),t=j/R,e=t*t*(3-2*t);verts.push(a.map((v,k)=>v+(b[k]-v)*e));
+   if(j<R&&i<edge.length){const v=j*(edge.length+1)+i;ix.push(v,v+1,v+edge.length+1,v+1,v+edge.length+2,v+edge.length+1);}
+  }
+  surface(light,paint,verts,ix).name='R2 recessed lamp shoulder';
  }
  // A connected bumper skin surrounds the independently modelled cooling cavities.
  const fw=d.width*c.nose,N=detail===1?72:32,M=detail===1?30:12,skin=[],tri=[];
  for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
-  const x=(i/N*2-1)*fw,u=Math.abs(x/fw),top=c.hood[2]+(c.shoulder[5]-.03-c.hood[2])*u,y=.23+(top-.23)*j/M;
+  const x=(i/N*2-1)*fw,u=Math.abs(x/fw),top=upperBodyPoint(type,d,x,L)[1],y=.23+(top-.23)*j/M;
   skin.push([x,y,z-.018-.048*u**5]);
   if(i<N&&j<M){const cx=x+fw/N,cy=y+(top-.23)/M/2;const a=j*(N+1)+i;tri.push(a,a+1,a+N+1,a+1,a+N+2,a+N+1);}
  }openingSurface(b,paint,skin,tri,b.userData.frontOpenings||[]);
@@ -114,28 +132,6 @@ function fascia(p,c,d,m,detail){
  }
 }
 
-function greenhouse(g,p,c,m,detail,hidden){
- const {paint,carbon,glass,black,alloy}=m,[top,rw,rf,rr]=c.roof,[base,bw,wf,wr]=c.glass;
- const n=detail===1?24:10,rows=detail===1?18:8,points=[],ix=[];
- for(let j=0;j<=rows;j++){const t=j/rows,z=rr+(rf-rr)*t;for(let i=0;i<=n;i++){const u=i/n*2-1;points.push([u*rw*(.96+.04*Math.sin(t*Math.PI)),top+.045*Math.cos(u*Math.PI/2)+.015*Math.sin(t*Math.PI),z]);if(j<rows&&i<n){const a=j*(n+1)+i;ix.push(a,a+1,a+n+1,a+1,a+n+2,a+n+1);}}}surface(p.roof,paint,points,ix);
- laminatedWindow(p.windscreen,glass,[[-bw,base,wf],[bw,base,wf],[rw,top,rf],[-rw,top,rf]],.035,detail);hidden.push(p.windscreen);
- laminatedWindow(p.rearWindow,glass,[[bw,base,wr],[-bw,base,wr],[-rw,top,rr],[rw,top,rr]],-.018,detail);hidden.push(p.rearWindow);
- for(const s of [-1,1]){
-  const door=p[s>0?'doorLeft':'doorRight'],win=new T.Group();door.add(win);
-  const sidePts=[[s*bw,base,wf-.025],[s*bw,base,wr+.10],[s*rw,top-.008,rr+.035],[s*rw,top-.008,rf-.024]];
-  laminatedWindow(win,glass,sidePts,s*.008,detail,0);hidden.push(win);
-  tube(g,paint,[[s*bw,base,wf+.006],[s*(rw+.03),top-.02,rf],[s*rw,top,rr]],.026,detail);
-  curvedBodyPatch(p.engineCover,paint,[[s*rw,top,rr],[s*bw,base,wr],[s*(bw+.075),base+.02,wr+.32],[s*(rw+.045),top-.02,rr+.19]],s,detail);
-  tube(door,black,sidePts.concat([sidePts[0]]),.009,detail);
-  if(detail>=.5){const quarterZ=rr+.16;tube(win,carbon,[[s*(rw+.018),top-.018,quarterZ],[s*bw,base,quarterZ-.29]],.014,detail);box(door,alloy,[s*(bw+.004),base+.025,rr+.12],[.016,.018,.08]);}
-  const mir=p[s>0?'mirrorLeft':'mirrorRight'],my=base+.12,mz=wf-.11;
-  tube(mir,carbon,[[s*(bw-.04),base+.025,mz-.10],[s*(bw+.19),my,mz]],.012,detail);
-  part(mir,loft([[mz-.075,.09,my,.035],[mz+.02,.13,my,.05],[mz+.115,.09,my,.033]],detail===1?24:12),paint,[s*(bw+.27),0,0]);box(mir,alloy,[s*(bw+.27),my,mz-.078],[.18,.055,.006]);
- }
- tube(p.windscreen,carbon,[[.27,base+.015,wf+.018],[.12,base+.07,wf-.025],[-.33,base+.08,wf-.045]],.006,detail);
- tube(p.windscreen,black,[[-bw,base,wf],[0,base-.012,wf+.025],[bw,base,wf]],.011,detail);
- if(detail===1){for(const s of [-1,1])tube(p.roof,carbon,[[s*.29,top+.039,-.25],[s*.29,top+.15,-.28]],.004,.5);panel(p.roof,carbon,[[-.19,top+.071,rr+.07],[.19,top+.071,rr+.07],[.19,top+.072,rr+.38],[-.19,top+.072,rr+.38]]);}
-}
 
 function tailAndAero(p,c,d,m,detail){
  const {paint,carbon,black,brake,alloy,trim}=m,L=d.length/2,z=-L-.016,[span,wingHeight,chord]=c.wing,wy=c.prototype?wingHeight:Math.min(wingHeight,c.roof[0]+.055);
@@ -157,7 +153,10 @@ function tailAndAero(p,c,d,m,detail){
   else {path([[.07,c.rearDeck-.015,-.03],[.62,c.rearDeck+.005,-.03],[.90,c.rearDeck-.035,.015]],.011);}
   // Swan-neck pylons connect the deck to the top of the aerofoil.
   const supportX=c.prototype?.47:.53;
-  panel(p.rearWing,carbon,[[s*supportX,c.rearDeck-.08,-L+.39],[s*supportX,wy+.095,-L+.39],[s*supportX,wy+.11,-L+.12],[s*supportX,wy+.045,-L-.03],[s*supportX,wy-.005,-L+.015],[s*supportX,wy+.04,-L+.16],[s*supportX,c.rearDeck-.08,-L+.30]]);
+  const swept=['porsche','mclaren','ferrari','lambo'].includes(c.face),curve=new T.CatmullRomCurve3([
+   new T.Vector3(s*supportX,c.rearDeck-.045,-L+.38),new T.Vector3(s*supportX,wy-.13,-L+(swept?.28:.38)),new T.Vector3(s*supportX,wy+.085,-L+.25),new T.Vector3(s*supportX,wy+.07,-L+.08),new T.Vector3(s*supportX,wy+.015,-L+.04)]);
+  const vv=[],ii=[],NN=detail===1?22:8;for(let j=0;j<=NN;j++){const q=curve.getPoint(j/NN),t=curve.getTangent(j/NN),normal=new T.Vector3(0,-t.z,t.y).normalize();for(const [x,w] of [[-.009,-.025],[.009,-.025],[.009,.025],[-.009,.025]])vv.push([q.x+x,q.y+normal.y*w,q.z+normal.z*w]);if(j<NN)for(let a=0;a<4;a++){const b=(a+1)%4,k=j*4;ii.push(k+a,k+b,k+4+a,k+b,k+4+b,k+4+a);}}
+  ii.push(0,2,1,0,3,2,NN*4,NN*4+1,NN*4+2,NN*4,NN*4+2,NN*4+3);surface(p.rearWing,carbon,vv,ii);
   const ep=p[s>0?'rearEndplateLeft':'rearEndplateRight'];panel(ep,carbon,[[s*span/2,wy-.12,-L+.35],[s*span/2,wy+.12,-L+.23],[s*span/2,wy+.13,-L-.19],[s*span/2,wy-.13,-L-.20]]);tube(ep,trim,[[s*span/2,wy+.12,-L+.23],[s*span/2,wy+.13,-L-.19]],.004,detail);
  }
  wing(p.rearWing,carbon,{span,chord,y:wy,z:-L+.07,sweep:.028,angle:.045,detail});wing(p.rearFlap,paint,{span:span-.06,chord:.12,y:wy+.04,z:-L-.13,angle:.045,detail});
@@ -168,7 +167,7 @@ function tailAndAero(p,c,d,m,detail){
 
 export function closedRaceCar(g,p,m,type,d,detail,hidden){
  const c=designFor(type),{paint,carbon,black,alloy}=m,L=d.length/2,[base,bw,wf,wr]=c.glass;
- g.userData.designId=type+':r1:'+c.face;
+ g.userData.designId=type+':r2:'+c.face;
  // A low tub has no full-height fill across the cockpit or cooling cavities.
  box(g,carbon,[0,.19,0],[1.37,.075,d.length-.3]);
  for(const s of [-1,1]){
@@ -189,19 +188,18 @@ export function closedRaceCar(g,p,m,type,d,detail,hidden){
   if(k==='audi')panel(intake,carbon,[[-1.02,.34],[-1.02,.83],[-.89,.82],[-.86,.34]].map(([z,y])=>quarterSurfacePoint(type,d,s,z,y,.008)));
   if(k==='mclaren')tube(intake,paint,[[-1.01,.40],[-.94,.62],[-.75,.76],[-.37,.70]].map(([z,y])=>quarterSurfacePoint(type,d,s,z,y,.009)),.017,detail);
  }
- greenhouse(g,p,c,m,detail,hidden);
- const hoodStart=wf+.025,hoodEnd=L-.06,mid=(hoodStart+hoodEnd)/2,[hy,hw,ny]=c.hood;
+ refinedGreenhouse(g,p,c,m,type,detail,hidden,d);
+ const hoodStart=wf+.08,hoodEnd=L-.06,mid=(hoodStart+hoodEnd)/2,[hy,hw,ny]=c.hood;
  let vents=[];if(c.vents!=='none'){const z1=hoodStart+(hoodEnd-hoodStart)*.24,z2=hoodStart+(hoodEnd-hoodStart)*.66;vents=c.vents==='center'?[{u1:-.43,u2:.43,z1,z2}]:[-1,1].map(s=>({u1:s>0?.24:-.81,u2:s>0?.81:-.24,z1,z2:c.vents==='long'?z2+.12:z2}));}
- const hoodRows=[];for(let i=0;i<=12;i++){const t=i/12,z=hoodStart+(L-hoodStart)*t,[,,top,inner]=sampleDesign(type,d,z);hoodRows.push([z,inner+.006,top-.065,hy+(ny-hy)*t+.025*Math.sin(t*Math.PI)]);}ventedHood(p.hood,m,hoodRows,vents,detail);
+ const hoodRows=[];for(let i=0;i<=12;i++){const t=i/12,z=hoodStart+(L-hoodStart)*t,[,,top,inner]=bodyStation(type,d,z);hoodRows.push([z,inner+.006,top-.049,hy+(ny-hy)*t+.025*Math.sin(t*Math.PI)]);}ventedHood(p.hood,m,hoodRows,vents,detail,(u,z)=>deckPoint(type,d,u,z));
  // Rear deck meets the C-pillars; louvres have a recessed backing and individual blades.
- const deckRows=[];for(let i=0;i<=10;i++){const t=i/10,z=-L+(wr+.02+L)*t,[,,top,inner]=sampleDesign(type,d,z);deckRows.push([z,inner+.006,top-.065,c.rearDeck-.045+(base-c.rearDeck+.01)*t]);}ventedHood(p.engineCover,m,deckRows,[],detail);
+ const deckRows=[];for(let i=0;i<=10;i++){const t=i/10,z=-L+(wr-.08+L)*t,[,,top,inner]=bodyStation(type,d,z);deckRows.push([z,inner+.006,top-.049,c.rearDeck-.045+(base-c.rearDeck+.01)*t]);}ventedHood(p.engineCover,m,deckRows,[],detail,(u,z)=>deckPoint(type,d,u,z,true));
  if(['audi','mclaren','lambo','ferrari','apex'].includes(c.face)||c.prototype){
   const z0=-L+.46,z1=wr-.07,n=detail===1?9:4;
   panel(p.engineCover,black,[[-.46,c.rearDeck+.018,z0],[.46,c.rearDeck+.018,z0],[.42,base-.015,z1],[-.42,base-.015,z1]]);
   for(let j=0;j<n;j++){const t=j/(n-1),z=z0+(z1-z0)*t,y=c.rearDeck+.035+(base-c.rearDeck-.03)*t;box(p.engineCover,carbon,[0,y,z],[.87-.06*t,.013,.025],[-.18,0,0]);}
  }
  if(c.face==='lambo'||c.prototype){const [top]=c.roof;part(p.roof,loft([[c.roof[3]-.35,.10,top-.04,.07],[c.roof[3]+.10,.16,top+.04,.07],[c.roof[3]+.40,.13,top+.05,.075]],16),paint);recess(p.roof,[[-.12,top+.01,c.roof[3]+.415],[.12,top+.01,c.roof[3]+.415],[.12,top+.115,c.roof[3]+.415],[-.12,top+.115,c.roof[3]+.415]],[0,0,-.10],m,detail,{frame:false});}
- fascia(p,c,d,m,detail);tailAndAero(p,c,d,m,detail);
- if(detail===1){for(const s of [-1,1]){const x=s*hw*.77,z=hoodStart+.15;part(p.hood,new T.CylinderGeometry(.019,.019,.005,12),alloy,[x,hy+.015,z]);tube(p.hood,carbon,[[x-.014,hy+.019,z],[x+.014,hy+.019,z]],.003,.5);}
-  const tow=new T.MeshStandardMaterial({color:0xb72a22,roughness:.7});for(const [node,z,y] of [[p.frontBumper,L+.047,.37],[p.rearBumper,-L-.065,.44]])part(node,new T.TorusGeometry(.040,.009,6,20),tow,[.25,y,z]);}
+ fascia(p,c,d,m,detail,type);tailAndAero(p,c,d,m,detail);raceFinish(g,p,m,type,d,detail);
+ if(detail===1){const tow=new T.MeshStandardMaterial({color:0xb72a22,roughness:.7});part(p.rearBumper,new T.TorusGeometry(.040,.009,6,20),tow,[.25,.44,-L-.065]);}
 }

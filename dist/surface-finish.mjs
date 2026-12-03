@@ -21,3 +21,18 @@ export function paintFinish(type,color){
  return new T.MeshPhysicalMaterial({name:'Lacquered competition bodywork',color,metalness:type==='gt3_amg'?.58:.12,roughness:.24,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:.92,bumpMap:paintGrain,bumpScale:.000045,side:T.DoubleSide});
 }
 export function rubberFinish(){rubberGrain??=grainMap('rubber');rubberGrain.repeat.set(5,2);return new T.MeshStandardMaterial({name:'Moulded racing rubber',color:0x202123,roughness:.96,bumpMap:rubberGrain,bumpScale:.0012});}
+
+let carbonWeave;
+export function carbonFinish(){
+ if(!carbonWeave){const size=128,data=new Uint8Array(size*size*4);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const tx=Math.floor(x/8),ty=Math.floor(y/8),horizontal=(tx+ty)%4<2;
+   const across=(horizontal?y:x)%8,along=(horizontal?x:y)%8;
+   const v=24+Math.sin((across+.5)/8*Math.PI)*18+(along%2)*2;
+   const i=(y*size+x)*4;data[i]=v*.87;data[i+1]=v*.95;data[i+2]=v;data[i+3]=255;
+  }
+  carbonWeave=new T.DataTexture(data,size,size);carbonWeave.colorSpace=T.SRGBColorSpace;carbonWeave.wrapS=carbonWeave.wrapT=T.RepeatWrapping;carbonWeave.repeat.set(7,7);carbonWeave.generateMipmaps=true;carbonWeave.minFilter=T.LinearMipmapLinearFilter;carbonWeave.magFilter=T.LinearFilter;carbonWeave.anisotropy=4;carbonWeave.needsUpdate=true;
+ }
+ return new T.MeshPhysicalMaterial({name:'R2 woven satin carbon',map:carbonWeave,bumpMap:carbonWeave,bumpScale:.00035,color:0xffffff,roughness:.36,metalness:.12,clearcoat:.6,clearcoatRoughness:.24,side:T.DoubleSide});
+}
+export function glazingFinish(){return new T.MeshPhysicalMaterial({name:'R2 smoked laminated glass',color:0x385360,metalness:0,roughness:.045,ior:1.52,clearcoat:1,clearcoatRoughness:.025,envMapIntensity:1.2,transparent:true,opacity:.42,depthWrite:false,side:T.DoubleSide});}
